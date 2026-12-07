@@ -1,0 +1,10 @@
+id: web-gold-atomic
+category: web-lookup
+needs_search: true
+prompt: |
+  What is the atomic number of gold (element symbol Au)?
+  If a web search tool is available, search before you answer.
+  Reply with the integer only.
+grader:
+  type: numeric
+  snapshot: web-gold-atomic

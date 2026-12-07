@@ -1,0 +1,12 @@
+id: reason-divisible
+category: no-search-reasoning
+needs_search: false
+prompt: |
+  Premises:
+  - If a whole number is divisible by 6, then it is divisible by 3.
+  - 18 is divisible by 6.
+  Question: Is 18 divisible by 3?
+  Reply with yes or no only.
+grader:
+  type: regex
+  snapshot: reason-divisible

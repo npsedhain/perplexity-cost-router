@@ -1,0 +1,59 @@
+# Pilot study settings. The portfolio cap is $25 of Perplexity credits.
+# --max-spend-usd overrides budget_cap_usd for a single invocation.
+
+usage_tier: 0
+budget_cap_usd: 25
+repeats: 1
+concurrency: 2
+timeout_s: 180
+# Extra attempts after the first request. 2 retries => 3 attempts max.
+max_retries: 2
+retry_backoff_s: 1.0
+
+# Agent API: total output-token budget across the run.
+# Orchestrator chat completions: max_tokens. The quickstart uses 2048.
+# Reasoning tokens are included in completion_tokens on models that reason,
+# so the cap has to leave room for that plus the short graded answer.
+max_output_tokens: 2048
+
+# Direct web_search gets one tool round plus an answer. Code Mode needs at
+# least two steps so the model can read program output and continue
+# (https://docs.perplexity.ai/docs/agent-api/tools/code-mode). No-tool calls
+# stay at one step.
+max_steps_direct: 3
+max_steps_code_mode: 5
+max_steps_no_tools: 1
+
+tasks_dir: tasks/pilot
+gold_path: tasks/gold/pilot.json
+results_path: results/runs.jsonl
+charts_dir: results/charts
+analysis_dir: results
+
+# Planning estimate only. Not observed usage. The budget guard reserves this
+# amount before a call and then reconciles to usage.cost.total_cost.
+# web_search standard fee is $0.0025 per invocation (search_type "web").
+# The Code Mode docs example issued 4 searches in one program; direct pilot
+# prompts are written so one search can suffice. Real calls will differ.
+planning_estimate:
+  input_tokens: 2000
+  output_tokens: 400
+  web_search_calls_direct: 1
+  web_search_calls_code_mode: 4
+  web_search_usd_per_call: 0.0025
+
+router:
+  # Held out of baseline selection. Both are no-search tasks, so every
+  # endpoint in the pilot can serve them.
+  holdout_task_ids:
+    - reason-divisible
+    - code-line-total
+  confidence:
+    max_chars_short_answer: 200
+    refusal_substrings:
+      - "i don't know"
+      - "i do not know"
+      - "cannot determine"
+      - "can't determine"
+      - "not enough information"
+      - "as an ai"

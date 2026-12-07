@@ -1,0 +1,38 @@
+{
+  "web-iso-france": {
+    "captured_at": "2026-12-07",
+    "note": "ISO 3166-1 alpha-2 code for France. Frozen in-repo so grading does not depend on a live page or a model sample. Not a Perplexity response.",
+    "value": "FR"
+  },
+  "web-gold-atomic": {
+    "captured_at": "2026-12-07",
+    "note": "Atomic number of gold (Au). Stable constant, recorded so the pilot grader does not call the network.",
+    "value": 79,
+    "tolerance": 0
+  },
+  "calc-weighted-mean": {
+    "captured_at": "2026-12-07",
+    "note": "Hand-specified inputs. grade_weighted_mean recomputes sum(value*weight)/sum(weight) = (10*1 + 20*1 + 30*2)/4 = 22.5 and checks the snapshot's expected field against that recomputation.",
+    "values": [10, 20, 30],
+    "weights": [1, 1, 2],
+    "tolerance": 0.001,
+    "expected": 22.5
+  },
+  "code-line-total": {
+    "captured_at": "2026-12-07",
+    "note": "Hand-computed line: quantity 3 times unit price 4.50 is 13.50.",
+    "fields": {
+      "sku": "PEN-1",
+      "qty": 3,
+      "unit_price": 4.5,
+      "line_total": 13.5
+    },
+    "numeric_tolerance": 0.001
+  },
+  "reason-divisible": {
+    "captured_at": "2026-12-07",
+    "note": "Deductive consequence of the premises in the task. The pattern is the grader; expected is the readable gold.",
+    "expected": "yes",
+    "pattern": "(?i)\\A\\s*yes\\s*\\.?\\s*\\Z"
+  }
+}

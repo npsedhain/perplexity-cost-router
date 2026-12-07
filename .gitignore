@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Study outputs. Commit a published snapshot on purpose; do not commit
+# incidental local runs. Placeholders live in results/.gitkeep.
+results/runs.jsonl
+results/*.csv
+results/*.md
+results/charts/*.png
+results/charts/*.svg

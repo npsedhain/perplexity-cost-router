@@ -1,0 +1,69 @@
+# Model catalog for this study. The runner reads ids and rates from this file.
+# Do not hard-code the list in Python.
+#
+# Rates are USD per 1,000,000 tokens, copied from Perplexity's public docs on
+# 2026-12-07. They are list prices for planning estimates and for the
+# Orchestrator fallback when a response has no usage.cost.total_cost.
+# Real Agent API spend comes from usage.cost.total_cost.
+#
+# Sources:
+#   Agent API models: https://docs.perplexity.ai/docs/agent-api/models
+#   Orchestrator models: https://docs.perplexity.ai/docs/orchestrator/models
+#   Tool fees: https://docs.perplexity.ai/docs/getting-started/pricing
+#
+# Tier 0 only. Do not add models whose minimum usage tier is above 0.
+
+agent_models:
+  # Agent API list price. The Orchestrator $0 promotion for this id does not
+  # apply on the Agent API (the Agent models page lists 0.15 / 0.50 / 0.03).
+  - id: perplexity/glm-5.3-flash
+    input_usd_per_1m: 0.15
+    output_usd_per_1m: 0.50
+    cache_read_usd_per_1m: 0.03
+
+  # Published rates apply through 2026-12-31. No later rate is recorded here.
+  - id: google/gemini-3.8-flash
+    input_usd_per_1m: 0.75
+    output_usd_per_1m: 3.75
+    cache_read_usd_per_1m: 0.075
+    rate_through: "2026-12-31"
+
+  - id: perplexity/glm-5.3
+    input_usd_per_1m: 1.40
+    output_usd_per_1m: 4.40
+    cache_read_usd_per_1m: 0.26
+
+  # The higher band applies when a single model call's input is at least 200k
+  # tokens. usage.input_tokens is an aggregate across the agent loop, so the
+  # fallback estimator can pick the wrong band. Prefer usage.cost.total_cost.
+  - id: xai/grok-4.7
+    input_usd_per_1m: 2.00
+    output_usd_per_1m: 6.00
+    cache_read_usd_per_1m: 0.50
+    high_band_input_tokens: 200000
+    high_band:
+      input_usd_per_1m: 4.00
+      output_usd_per_1m: 12.00
+      cache_read_usd_per_1m: 1.00
+
+orchestrator_models:
+  # $0 per million input, output, and cache-read tokens through 2026-12-15
+  # on the Orchestrator API only. After that date the loader switches to
+  # after_promo.
+  - id: perplexity/glm-5.3-flash
+    input_usd_per_1m: 0.00
+    output_usd_per_1m: 0.00
+    cache_read_usd_per_1m: 0.00
+    promo_through: "2026-12-15"
+    after_promo:
+      input_usd_per_1m: 0.15
+      output_usd_per_1m: 0.50
+      cache_read_usd_per_1m: 0.03
+
+  # $0 through 2026-12-15. The models table we read does not publish the
+  # post-promo price. After that date the loader keeps these zeros and warns.
+  - id: perplexity/deepseek-v4.1-flash
+    input_usd_per_1m: 0.00
+    output_usd_per_1m: 0.00
+    cache_read_usd_per_1m: 0.00
+    promo_through: "2026-12-15"
