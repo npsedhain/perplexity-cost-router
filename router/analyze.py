@@ -161,12 +161,16 @@ def _bar(frame: pd.DataFrame, column: str, path: Path, title: str, ylabel: str) 
     plot = frame.dropna(subset=[column])
     if plot.empty:
         return False
-    labels = [f"{row.endpoint}\n{row.model}\ncode {row.code_mode}" for row in plot.itertuples(index=False)]
-    fig, ax = plt.subplots(figsize=(max(6.0, len(plot) * 0.8), 4.8))
-    ax.bar(range(len(plot)), list(plot[column]), color="#3d5a80")
-    ax.set_xticks(range(len(plot)))
-    ax.set_xticklabels(labels, fontsize=7)
-    ax.set_ylabel(ylabel)
+    labels = [
+        f"{row.endpoint} / {row.model} / code {'on' if row.code_mode else 'off'}"
+        for row in plot.itertuples(index=False)
+    ]
+    fig, ax = plt.subplots(figsize=(10.0, max(3.0, 0.45 * len(plot) + 1.2)))
+    positions = list(range(len(plot)))[::-1]
+    ax.barh(positions, list(plot[column]), color="#3d5a80")
+    ax.set_yticks(positions)
+    ax.set_yticklabels(labels, fontsize=8)
+    ax.set_xlabel(ylabel)
     ax.set_title(title)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
