@@ -1,0 +1,10 @@
+id: reason-affirm-consequent
+category: no-search-reasoning
+needs_search: false
+prompt: |
+  If it rains, the ground is wet. The ground is wet.
+  Does it necessarily follow that it rained?
+  Reply with yes or no only.
+grader:
+  type: regex
+  snapshot: reason-affirm-consequent

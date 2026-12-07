@@ -54,7 +54,8 @@ def test_cost_per_success_is_total_cost_over_successes(tmp_path):
     assert (tmp_path / "charts" / "cost_per_success.png").stat().st_size > 0
     assert (tmp_path / "charts" / "success_rate.png").stat().st_size > 0
     assert (tmp_path / "charts" / "mean_cost.png").stat().st_size > 0
-    assert "not a published measurement" in text
+    assert "4 attempt(s) covering 4 cell(s)" in text
+    assert "not a published measurement" not in text
 
 
 def test_zero_successes_leave_cost_per_success_blank(tmp_path):
@@ -75,4 +76,5 @@ def test_empty_file_writes_headers_and_no_charts(tmp_path):
     assert header.startswith("endpoint,model,code_mode")
     assert "cost_per_success_usd" in header
     assert "Cells: 0." in text
+    assert "No runs are in this file yet" in text
     assert list((tmp_path / "charts").glob("*.png")) == []

@@ -1,0 +1,9 @@
+id: reason-age
+category: no-search-reasoning
+needs_search: false
+prompt: |
+  Alice is 48. Alice is now three times as old as Bob was when Alice was as old as Bob is now.
+  How old is Bob? Reply with the integer only.
+grader:
+  type: numeric
+  snapshot: reason-age

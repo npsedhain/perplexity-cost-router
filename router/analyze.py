@@ -29,14 +29,12 @@ _METRICS = [
     "unpriced_runs",
 ]
 
-_FOOTNOTE = (
-    "Computed from the runs file. Attempts for the same cell are collapsed: "
-    "cost is the sum, pass/fail is the latest row. "
+_DEFINITIONS = (
+    "Attempts for the same cell are collapsed: cost is the sum, pass/fail is the latest row. "
     "total_cost_usd sums rows that recorded a cost. unpriced_runs had no cost. "
     "mean_cost_usd divides by priced runs. "
     "cost_per_success_usd = total_cost_usd / successes. "
-    "A blank cost_per_success_usd means zero successes or no priced cost. "
-    "This file is generated. It is not a published measurement until the grid has been run."
+    "A blank cost_per_success_usd means zero successes or no priced cost."
 )
 
 
@@ -58,7 +56,15 @@ def write_analysis(rows: list[dict], *, analysis_dir: Path, charts_dir: Path) ->
             charts.append("results/charts/success_rate.png")
         if _bar(main, "mean_cost_usd", charts_dir / "mean_cost.png", "Mean cost (USD)", "USD"):
             charts.append("results/charts/mean_cost.png")
-    body = _markdown(main, by_category, charts, n_cells=len(cells))
+    recorded = [float(row["cost_usd"]) for row in rows if row.get("cost_usd") is not None]
+    body = _markdown(
+        main,
+        by_category,
+        charts,
+        n_cells=len(cells),
+        n_attempts=len(rows),
+        recorded_cost_usd=sum(recorded) if recorded else None,
+    )
     (analysis_dir / "cost_per_success.md").write_text(body, encoding="utf-8")
     return body
 
@@ -106,7 +112,15 @@ def _aggregate(frame: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
     return table.sort_values(keys).reset_index(drop=True)
 
 
-def _markdown(main: pd.DataFrame, by_category: pd.DataFrame, charts: list[str], *, n_cells: int) -> str:
+def _markdown(
+    main: pd.DataFrame,
+    by_category: pd.DataFrame,
+    charts: list[str],
+    *,
+    n_cells: int,
+    n_attempts: int,
+    recorded_cost_usd: float | None,
+) -> str:
     lines = [
         "# Cost per success",
         "",
@@ -130,9 +144,23 @@ def _markdown(main: pd.DataFrame, by_category: pd.DataFrame, charts: list[str], 
     else:
         lines.append("No charts. A chart is written when a column has at least one number.")
         lines.append("")
-    lines.append(_FOOTNOTE)
+    lines.append(_coverage_note(n_attempts, n_cells, recorded_cost_usd))
+    lines.append(_DEFINITIONS)
     lines.append("")
     return "\n".join(lines)
+
+
+def _coverage_note(n_attempts: int, n_cells: int, recorded_cost_usd: float | None) -> str:
+    if n_attempts == 0:
+        return (
+            "No runs are in this file yet, so the tables have headers only. "
+            "This file is generated from the runs log."
+        )
+    cost = f"{recorded_cost_usd:.5f} USD" if recorded_cost_usd is not None else "unknown"
+    return (
+        f"Generated from the runs log: {n_attempts} attempt(s) covering {n_cells} cell(s). "
+        f"Recorded cost on those attempts is {cost}."
+    )
 
 
 def _md_table(frame: pd.DataFrame) -> str:
@@ -162,7 +190,7 @@ def _bar(frame: pd.DataFrame, column: str, path: Path, title: str, ylabel: str) 
     if plot.empty:
         return False
     labels = [
-        f"{row.endpoint} / {row.model} / code {'on' if row.code_mode else 'off'}"
+        f"{row.endpoint} / {row.model} / code {row.code_mode}"
         for row in plot.itertuples(index=False)
     ]
     fig, ax = plt.subplots(figsize=(10.0, max(3.0, 0.45 * len(plot) + 1.2)))

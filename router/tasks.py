@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from router.graders import GraderSpec, resolve_python_grader
 
@@ -20,6 +20,25 @@ class Task(BaseModel):
     needs_search: bool
     prompt: str = Field(min_length=1)
     grader: GraderSpec
+    # How many separate lookups the prompt asks for. Omitted on a search task
+    # means 1, which is what every pilot search run actually did. No-search
+    # tasks stay at 0. The planner multiplies per-call input tokens and the
+    # web_search fee by this count. Code mode does not change it: the pilot
+    # logged one search_web invocation with code mode on and off.
+    search_calls: int | None = None
+
+    @model_validator(mode="after")
+    def _normalize_search_calls(self) -> Task:
+        if self.needs_search:
+            if self.search_calls is None:
+                self.search_calls = 1
+            elif self.search_calls < 1:
+                raise ValueError(f"{self.id}: search_calls must be >= 1 when needs_search is true")
+        else:
+            if self.search_calls not in (None, 0):
+                raise ValueError(f"{self.id}: search_calls must be 0 when needs_search is false")
+            self.search_calls = 0
+        return self
 
 
 def load_gold(path: Path) -> dict[str, dict[str, Any]]:

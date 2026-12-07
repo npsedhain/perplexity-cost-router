@@ -1,0 +1,11 @@
+id: code-invoice
+category: code-structured
+needs_search: false
+prompt: |
+  Return a single JSON object and nothing else.
+  Lines: PEN-1 quantity 3 at 4.50, PAD-2 quantity 2 at 3.25, CLIP-9 quantity 10 at 0.40.
+  Keys: subtotal, tax, total, item_count, unit_count.
+  Tax is 8.5% of subtotal. item_count is the number of lines. unit_count is the sum of quantities.
+grader:
+  type: json_fields
+  snapshot: code-invoice

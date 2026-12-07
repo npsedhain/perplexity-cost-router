@@ -1,0 +1,10 @@
+id: reason-knight
+category: no-search-reasoning
+needs_search: false
+prompt: |
+  Knights always tell the truth. Knaves always lie.
+  A says "We are both knaves."
+  Is B a knight? Reply with yes or no only.
+grader:
+  type: regex
+  snapshot: reason-knight

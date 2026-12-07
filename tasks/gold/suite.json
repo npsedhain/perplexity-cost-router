@@ -1,0 +1,292 @@
+{
+  "web-iso-france": {
+    "captured_at": "2026-12-07",
+    "note": "ISO 3166-1 alpha-2 code for France. Frozen in-repo so grading does not depend on a live page or a model sample. Not a Perplexity response.",
+    "value": "FR"
+  },
+  "web-gold-atomic": {
+    "captured_at": "2026-12-07",
+    "note": "Atomic number of gold (Au). Stable constant, recorded so the pilot grader does not call the network.",
+    "value": 79,
+    "tolerance": 0
+  },
+  "calc-weighted-mean": {
+    "captured_at": "2026-12-07",
+    "note": "Hand-specified inputs. grade_weighted_mean recomputes sum(value*weight)/sum(weight) = (10*1 + 20*1 + 30*2)/4 = 22.5 and checks the snapshot's expected field against that recomputation.",
+    "values": [
+      10,
+      20,
+      30
+    ],
+    "weights": [
+      1,
+      1,
+      2
+    ],
+    "tolerance": 0.001,
+    "expected": 22.5
+  },
+  "code-line-total": {
+    "captured_at": "2026-12-07",
+    "note": "Hand-computed line: quantity 3 times unit price 4.50 is 13.50.",
+    "fields": {
+      "sku": "PEN-1",
+      "qty": 3,
+      "unit_price": 4.5,
+      "line_total": 13.5
+    },
+    "numeric_tolerance": 0.001
+  },
+  "reason-divisible": {
+    "captured_at": "2026-12-07",
+    "note": "Deductive consequence of the premises in the task. The pattern is the grader; expected is the readable gold.",
+    "expected": "yes",
+    "pattern": "(?i)\\A\\s*yes\\s*\\.?\\s*\\Z"
+  },
+  "web-iso-numeric-sum": {
+    "captured_at": "2026-12-07",
+    "note": "ISO 3166-1 numeric: Portugal 620, Greece 300, Chile 152, Kenya 404, Nepal 524. Sum 2000. Frozen from the standard, not from a model.",
+    "value": 2000,
+    "tolerance": 0
+  },
+  "web-calling-code-sum": {
+    "captured_at": "2026-12-07",
+    "note": "E.164: Norway 47, Portugal 351, Chile 56, Kenya 254, Nepal 977. Sum 1685.",
+    "value": 1685,
+    "tolerance": 0
+  },
+  "web-world-cup-titles": {
+    "captured_at": "2026-12-07",
+    "note": "Men's World Cup titles as of 2023-01-01: Brazil 5, Germany 4, Italy 4, Argentina 3, France 2. Sum 18. The prompt pins the date so later tournaments do not move the gold.",
+    "value": 18,
+    "tolerance": 0,
+    "as_of": "2023-01-01"
+  },
+  "web-highest-city": {
+    "captured_at": "2026-12-07",
+    "note": "Common city elevations: La Paz about 3640 m, Quito about 2850 m, Addis Ababa about 2355 m, Thimphu about 2330 m, Kathmandu about 1400 m. Sources differ by tens of meters. La Paz remains the highest. Gold is the city name.",
+    "value": "La Paz"
+  },
+  "web-border-diff": {
+    "captured_at": "2026-12-07",
+    "note": "Germany has 9 land neighbors (DK, PL, CZ, AT, CH, FR, LU, BE, NL). Portugal has 1 (Spain). Difference 8.",
+    "value": 8,
+    "tolerance": 0
+  },
+  "web-first-olympics-sum": {
+    "captured_at": "2026-12-07",
+    "note": "First Summer Olympics: Athens 1896, Paris 1900, Tokyo 1964, Mexico City 1968, Seoul 1988. Sum 9716.",
+    "value": 9716,
+    "tolerance": 0
+  },
+  "web-atomic-sum": {
+    "captured_at": "2026-12-07",
+    "note": "Atomic numbers Ru 44, Rh 45, Pd 46, Ag 47, Cd 48. Sum 230.",
+    "value": 230,
+    "tolerance": 0
+  },
+  "web-lowest-boiling": {
+    "captured_at": "2026-12-07",
+    "note": "Boiling points at 1 atm: helium about 4.2 K, nitrogen about 77 K, argon about 87 K, oxygen about 90 K. Helium is lowest.",
+    "value": "helium"
+  },
+  "calc-compound": {
+    "captured_at": "2026-12-07",
+    "note": "2500 * (1 + 0.047/12)^18 = 2682.242045210161.",
+    "value": 2682.242045210161,
+    "tolerance": 0.01
+  },
+  "calc-population-sd": {
+    "captured_at": "2026-12-07",
+    "note": "Population sd of [4, 8, 6, 5, 12] is sqrt(8) = 2.8284271247461903. The sample sd sqrt(10) is a different number and fails this tolerance.",
+    "value": 2.8284271247461903,
+    "tolerance": 0.001
+  },
+  "calc-linear-sum": {
+    "captured_at": "2026-12-07",
+    "note": "2x+3y=16 and 4x-y=10 gives x=23/7, y=22/7, x+y=45/7.",
+    "value": 6.428571428571429,
+    "tolerance": 0.001
+  },
+  "calc-bayes": {
+    "captured_at": "2026-12-07",
+    "note": "0.99*0.01 / (0.99*0.01 + 0.05*0.99) = 1/6.",
+    "value": 0.16666666666666666,
+    "tolerance": 0.001
+  },
+  "calc-npv": {
+    "captured_at": "2026-12-07",
+    "note": "-100 + 40/1.08 + 40/1.08^2 + 40/1.08^3.",
+    "value": 3.083879489915148,
+    "tolerance": 0.01
+  },
+  "calc-divisible-xor": {
+    "captured_at": "2026-12-07",
+    "note": "floor(200/6)=33, floor(200/15)=13, floor(200/30)=6. Exactly one of the two divisors: (33-6)+(13-6)=34.",
+    "value": 34,
+    "tolerance": 0
+  },
+  "calc-annuity": {
+    "captured_at": "2026-12-07",
+    "note": "5000 * 0.005 * 1.005^12 / (1.005^12 - 1).",
+    "value": 430.3321485354118,
+    "tolerance": 0.01
+  },
+  "calc-heron": {
+    "captured_at": "2026-12-07",
+    "note": "sqrt(12*5*4*3) = sqrt(720).",
+    "value": 26.832815729997478,
+    "tolerance": 0.01
+  },
+  "calc-break-even": {
+    "captured_at": "2026-12-07",
+    "note": "1840 / (24.50 - 11.80) = 1840 / 12.7.",
+    "value": 144.88188976377953,
+    "tolerance": 0.01
+  },
+  "code-gradebook": {
+    "captured_at": "2026-12-07",
+    "note": "18+15+22+9=64 of 20+25+25+20=90. Percentages: amy 0.90, ben 0.60, cy 0.88, dee 0.45. best is amy, not the highest raw score.",
+    "fields": {
+      "earned": 64,
+      "possible": 90,
+      "pct": 0.7111111111111111,
+      "best": "amy"
+    },
+    "numeric_tolerance": 0.001
+  },
+  "code-invoice": {
+    "captured_at": "2026-12-07",
+    "note": "13.50+6.50+4.00=24.00. Tax 24*0.085=2.04. Total 26.04. Three lines, 15 units.",
+    "fields": {
+      "subtotal": 24,
+      "tax": 2.04,
+      "total": 26.04,
+      "item_count": 3,
+      "unit_count": 15
+    },
+    "numeric_tolerance": 0.001
+  },
+  "code-meeting": {
+    "captured_at": "2026-12-07",
+    "note": "14:40 is 880 minutes from midnight. 880+95=975.",
+    "fields": {
+      "start_minute": 880,
+      "end_minute": 975,
+      "duration_min": 95
+    },
+    "numeric_tolerance": 0
+  },
+  "code-bom": {
+    "captured_at": "2026-12-07",
+    "note": "5 widgets, 5 plates, bolts 5*2 + 5*3 = 25.",
+    "fields": {
+      "widgets": 5,
+      "plates": 5,
+      "bolts": 25
+    },
+    "numeric_tolerance": 0
+  },
+  "code-sets": {
+    "captured_at": "2026-12-07",
+    "note": "Union size 6, intersection size 2, A-B size 2.",
+    "fields": {
+      "union": 6,
+      "intersection": 2,
+      "only_a": 2
+    },
+    "numeric_tolerance": 0
+  },
+  "code-stats": {
+    "captured_at": "2026-12-07",
+    "note": "n=5, mean=22, median=3.",
+    "fields": {
+      "n": 5,
+      "mean": 22,
+      "median": 3
+    },
+    "numeric_tolerance": 0.001
+  },
+  "code-cipher": {
+    "captured_at": "2026-12-07",
+    "note": "zebra rotated by 1 is afcsb. Positions 1+6+3+19+2=31.",
+    "fields": {
+      "word": "afcsb",
+      "position_sum": 31
+    },
+    "numeric_tolerance": 0
+  },
+  "code-weekday": {
+    "captured_at": "2026-12-07",
+    "note": "2024-01-01 Monday. January has 31 days and February 2024 has 29, so 1 March is Friday. 2024 is a leap year.",
+    "fields": {
+      "year": 2024,
+      "month": 3,
+      "weekday": "Friday",
+      "is_leap": true
+    },
+    "numeric_tolerance": 0
+  },
+  "code-passwords": {
+    "captured_at": "2026-12-07",
+    "note": "Valid: Abcdefg1 and GoodPass1. The other four fail length, case, digit, or the space.",
+    "fields": {
+      "checked": 6,
+      "valid": 2,
+      "invalid": 4
+    },
+    "numeric_tolerance": 0
+  },
+  "reason-affirm-consequent": {
+    "captured_at": "2026-12-07",
+    "note": "Affirming the consequent is invalid. The answer is no.",
+    "expected": "no",
+    "pattern": "(?i)\\A\\s*no\\s*\\.?\\s*\\Z"
+  },
+  "reason-some-roses": {
+    "captured_at": "2026-12-07",
+    "note": "Some flowers fading does not put that property on roses. The answer is no.",
+    "expected": "no",
+    "pattern": "(?i)\\A\\s*no\\s*\\.?\\s*\\Z"
+  },
+  "reason-monty": {
+    "captured_at": "2026-12-07",
+    "note": "Switching wins with probability 2/3. The prompt requires a decimal so the numeric grader does not read the 3 in the fraction 2/3.",
+    "value": 0.6666666666666666,
+    "tolerance": 0.01
+  },
+  "reason-clock": {
+    "captured_at": "2026-12-07",
+    "note": "The hands overlap 11 times in 12 hours.",
+    "value": 11,
+    "tolerance": 0
+  },
+  "reason-look-and-say": {
+    "captured_at": "2026-12-07",
+    "note": "After 111221 the next term is 312211.",
+    "value": "312211"
+  },
+  "reason-knight": {
+    "captured_at": "2026-12-07",
+    "note": "A cannot be a knight. A is a knave, so the claim is false, so B is a knight.",
+    "expected": "yes",
+    "pattern": "(?i)\\A\\s*yes\\s*\\.?\\s*\\Z"
+  },
+  "reason-guilty": {
+    "captured_at": "2026-12-07",
+    "note": "B as culprit makes only B's statement false. A as culprit makes two statements false. C as culprit makes two statements false.",
+    "value": "B"
+  },
+  "reason-age": {
+    "captured_at": "2026-12-07",
+    "note": "Let Bob be b. 48 = 3 * (2b - 48), so b = 32. Check: difference is 16. When Alice was 32, Bob was 16, and 48 = 3*16.",
+    "value": 32,
+    "tolerance": 0
+  },
+  "reason-wason": {
+    "captured_at": "2026-12-07",
+    "note": "Turn the vowel (A) and the odd number (3). B and 2 do not test the rule.",
+    "expected": "A,3",
+    "pattern": "(?i)\\A\\s*a\\s*,\\s*3\\s*\\Z"
+  }
+}

@@ -1,0 +1,10 @@
+id: reason-look-and-say
+category: no-search-reasoning
+needs_search: false
+prompt: |
+  The look-and-say sequence starts at 1. Each next term describes the previous term.
+  The first five terms are 1, 11, 21, 1211, 111221.
+  What is the sixth term? Reply with digits only.
+grader:
+  type: exact
+  snapshot: reason-look-and-say

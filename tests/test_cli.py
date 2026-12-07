@@ -18,7 +18,7 @@ def test_dry_run_command_on_the_pilot_grid(tmp_path):
     assert result.exit_code == 0, result.stdout + result.stderr
     assert "Planning estimate, not a measurement." in result.stdout
     assert "web-iso-france" in result.stdout
-    assert "planned_to_run=34" in result.stdout
+    assert "planned_to_run=260" in result.stdout
     assert "blocked_by_budget=0" in result.stdout
     assert not (tmp_path / "runs.jsonl").exists()
 

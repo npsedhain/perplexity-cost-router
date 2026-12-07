@@ -1,0 +1,13 @@
+id: web-calling-code-sum
+category: web-lookup
+needs_search: true
+prompt: |
+  If a web search tool is available, look up each item in its own search before you combine them. If you can call search from code, do one search per item and combine the values in the program.
+
+  Sum the ITU-T E.164 country calling codes of Norway, Portugal, Chile, Kenya, and Nepal.
+  Use the code you dial, without a plus sign and without a trunk prefix.
+  Reply with the integer only.
+grader:
+  type: numeric
+  snapshot: web-calling-code-sum
+search_calls: 5

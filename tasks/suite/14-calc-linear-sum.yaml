@@ -1,0 +1,9 @@
+id: calc-linear-sum
+category: multi-step-calc
+needs_search: false
+prompt: |
+  Solve 2x + 3y = 16 and 4x - y = 10.
+  Reply with the value of x + y only.
+grader:
+  type: numeric
+  snapshot: calc-linear-sum

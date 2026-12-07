@@ -31,10 +31,10 @@ def _study(**overrides) -> StudyConfig:
         charts_dir="unused",
         analysis_dir="unused",
         planning_estimate=PlanningEstimate(
-            input_tokens=1000,
-            output_tokens=0,
-            web_search_calls_direct=1,
-            web_search_calls_code_mode=1,
+            no_search_input_tokens=1000,
+            no_search_output_tokens=0,
+            search_input_tokens_per_call=1000,
+            search_output_tokens=0,
             web_search_usd_per_call=0.01,
         ),
         router=RouterConfig(holdout_task_ids=["calc"], confidence=ConfidenceConfig()),
@@ -222,10 +222,10 @@ def test_budget_guard_stops_before_a_call_that_would_exceed_the_cap(tmp_path):
     # the same small amount, and the actual $0.04 responses are what hit the cap.
     tight = _study(
         planning_estimate=PlanningEstimate(
-            input_tokens=1000,
-            output_tokens=0,
-            web_search_calls_direct=1,
-            web_search_calls_code_mode=1,
+            no_search_input_tokens=1000,
+            no_search_output_tokens=0,
+            search_input_tokens_per_call=1000,
+            search_output_tokens=0,
             web_search_usd_per_call=0,
         )
     )
@@ -283,6 +283,9 @@ def test_retries_500_then_records_the_successful_attempt(tmp_path):
     assert row["attempts"] == 2
     assert row["passed"] is True
     assert row["error"] is None
+    assert row["retries"][0]["status_code"] == 500
+    assert "boom" in row["retries"][0]["reason"]
+    assert row["retries"][0]["cost_usd"] is None
 
 
 def test_400_is_not_retried_and_resume_skips_the_row(tmp_path):
@@ -317,6 +320,107 @@ def test_400_is_not_retried_and_resume_skips_the_row(tmp_path):
     assert path.read_text(encoding="utf-8").count("\n") == 1
     execute(**common, retry_errors=True, http=httpx.Client(transport=httpx.MockTransport(handler)))
     assert calls["n"] == 2
+
+
+def test_failed_attempt_cost_is_added_and_logged(tmp_path):
+    calls = {"n": 0}
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(
+                500,
+                json={
+                    "error": {"message": "overloaded", "type": "api_error"},
+                    "usage": {
+                        "input_tokens": 10,
+                        "output_tokens": 0,
+                        "total_tokens": 10,
+                        "cost": {"currency": "USD", "total_cost": 0.001},
+                    },
+                },
+            )
+        return httpx.Response(200, json=_agent_body("22.5", total_cost=0.02, with_tools=False))
+
+    tasks, gold = _tasks()
+    path = tmp_path / "runs.jsonl"
+    execute(
+        tasks=[tasks[1]],
+        gold=gold,
+        catalog=_catalog(),
+        study=_study(max_retries=1),
+        results_path=path,
+        max_spend_usd=5,
+        repeats=1,
+        endpoint="agent",
+        dry_run=False,
+        retry_errors=False,
+        today=TODAY,
+        api_key="test-key",
+        http=httpx.Client(transport=httpx.MockTransport(handler)),
+        sleep=lambda _seconds: None,
+    )
+    row = json.loads(path.read_text(encoding="utf-8"))
+    assert row["retries"][0]["reason"].startswith("HTTP 500")
+    assert row["retries"][0]["cost_usd"] == 0.001
+    assert row["retries"][0]["input_tokens"] == 10
+    assert row["cost_usd"] == pytest.approx(0.021)
+    assert row["cost_source"] == "usage.cost.total_cost+failed_attempts"
+
+
+def test_observed_mean_lets_a_cell_run_when_the_config_estimate_would_block(tmp_path):
+    prior = {
+        "schema_version": 1,
+        "task": "already-ran",
+        "category": "web-lookup",
+        "needs_search": True,
+        "model": "perplexity/glm-5.3-flash",
+        "endpoint": "agent",
+        "code_mode": False,
+        "repeat": 1,
+        "raw_answer": "FR",
+        "passed": True,
+        "cost_usd": 0.01,
+        "cost_source": "usage.cost.total_cost",
+        "started_at": "2026-12-07T00:00:00+00:00",
+    }
+    path = tmp_path / "runs.jsonl"
+    path.write_text(json.dumps(prior) + "\n", encoding="utf-8")
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        payload = json.loads(request.content.decode())
+        assert "programmatic_tool_calling" not in json.dumps(payload.get("tools", []))
+        return httpx.Response(200, json=_agent_body("FR", total_cost=0.02))
+
+    tasks, gold = _tasks()
+    study = _study(
+        planning_estimate=PlanningEstimate(
+            no_search_input_tokens=0,
+            no_search_output_tokens=0,
+            search_input_tokens_per_call=0,
+            search_output_tokens=0,
+            web_search_usd_per_call=1.0,
+        )
+    )
+    report = execute(
+        tasks=[tasks[0]],
+        gold=gold,
+        catalog=_catalog(),
+        study=study,
+        results_path=path,
+        max_spend_usd=0.05,
+        repeats=1,
+        endpoint="agent",
+        dry_run=False,
+        retry_errors=False,
+        today=TODAY,
+        api_key="test-key",
+        http=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    assert calls["n"] == 1
+    assert "blocked=1" in report
 
 
 def test_real_run_without_a_key_raises(tmp_path):

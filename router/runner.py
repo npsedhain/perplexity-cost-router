@@ -14,7 +14,7 @@ from pathlib import Path
 
 import httpx
 
-from router.budget import BudgetGuard, Reserve
+from router.budget import BudgetGuard, ObservedCosts, Reserve, reservation_usd
 from router.client import PerplexityClient
 from router.config import ModelCatalog, StudyConfig
 from router.graders import grade
@@ -111,12 +111,17 @@ def execute(
     notes = collect_rate_notes(catalog.agent_models + catalog.orchestrator_models, today)
     assumptions = study.planning_estimate
     assumptions_line = (
-        "Assumptions from config/study.yaml planning_estimate: "
-        f"input_tokens={assumptions.input_tokens} output_tokens={assumptions.output_tokens} "
-        f"web_search_calls_direct={assumptions.web_search_calls_direct} "
-        f"web_search_calls_code_mode={assumptions.web_search_calls_code_mode} "
+        "Assumptions from config/study.yaml planning_estimate, calibrated from the pilot log: "
+        f"no_search_input_tokens={assumptions.no_search_input_tokens} "
+        f"no_search_output_tokens={assumptions.no_search_output_tokens} "
+        f"search_input_tokens_per_call={assumptions.search_input_tokens_per_call} "
+        f"search_output_tokens={assumptions.search_output_tokens} "
         f"web_search_usd_per_call={assumptions.web_search_usd_per_call:.4f}. "
-        "Rates come from config/models.yaml."
+        "Each search task multiplies the per-call input and the tool fee by its search_calls. "
+        "Code mode uses that same count. Rates come from config/models.yaml. "
+        "This table is the planning estimate. The live guard instead reserves the mean "
+        "observed cost of the same endpoint, model, code mode, and needs_search flag when "
+        "any such row is already in the log."
     )
     if dry_run:
         return format_dry_run(
@@ -133,6 +138,7 @@ def execute(
 
     pending = [cell for cell in cells if cell.key not in skipped]
     guard = BudgetGuard(max_spend_usd, already_spent=already)
+    observed = ObservedCosts(existing)
     tasks_by_id = {task.id: task for task in tasks}
     workers = concurrency or study.concurrency
     owns_http = http is None
@@ -164,6 +170,7 @@ def execute(
                     results_path=results_path,
                     today=today,
                     tracer=tracer,
+                    observed=observed,
                 )
                 for cell in pending
             ]
@@ -209,8 +216,17 @@ def _run_cell(
     results_path: Path,
     today: date,
     tracer: Tracer,
+    observed: ObservedCosts,
 ) -> str:
-    outcome = guard.reserve(cell.estimate_usd, wait_s)
+    reservation = reservation_usd(
+        observed,
+        endpoint=cell.endpoint,
+        model=cell.model,
+        code_mode=cell.code_mode,
+        needs_search=cell.needs_search,
+        config_estimate=cell.estimate_usd,
+    )
+    outcome = guard.reserve(reservation, wait_s)
     if outcome is Reserve.STOPPED:
         _log(f"blocked {cell.task_id} {cell.endpoint} {cell.model} code_mode={_on(cell)} repeat={cell.repeat}")
         return "blocked"
@@ -230,6 +246,7 @@ def _run_cell(
             tracer=tracer,
         )
         actual = record.cost_usd
+        observed.add(cell.endpoint, cell.model, cell.code_mode, cell.needs_search, actual)
         append_run(results_path, record)
         flag = "error" if record.error else ("pass" if record.passed else "fail")
         cost = "unknown" if record.cost_usd is None else f"{record.cost_usd:.6f}"
@@ -258,7 +275,7 @@ def _run_cell(
         _log(f"error {cell.task_id} {cell.endpoint} {cell.model}: {exc.__class__.__name__}")
         return "error"
     finally:
-        guard.reconcile(cell.estimate_usd, actual)
+        guard.reconcile(reservation, actual)
 
 
 def _call_and_grade(
@@ -316,6 +333,11 @@ def _to_record(cell, *, result, task: Task, gold: dict, model, study: StudyConfi
             web_search_usd_per_call=study.planning_estimate.web_search_usd_per_call,
         )
     input_tokens, output_tokens, total_tokens = token_triple(body, cell.endpoint) if result.body else (None, None, None)
+    retries = list(result.retries or [])
+    retry_costs = [float(item["cost_usd"]) for item in retries if item.get("cost_usd") is not None]
+    if retry_costs:
+        cost = (0.0 if cost is None else float(cost)) + sum(retry_costs)
+        source = f"{source}+failed_attempts" if source else "failed_attempts"
     if err:
         passed = False
         grader_name = None
@@ -365,8 +387,10 @@ def _to_record(cell, *, result, task: Task, gold: dict, model, study: StudyConfi
         response_status=status,
         http_status=result.status_code,
         attempts=result.attempts,
+        retries=retries,
         estimate_usd=cell.estimate_usd,
         started_at=_now(),
+        schema_version=2,
     )
 
 

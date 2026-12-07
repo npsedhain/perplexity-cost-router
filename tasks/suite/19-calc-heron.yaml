@@ -1,0 +1,11 @@
+id: calc-heron
+category: multi-step-calc
+needs_search: false
+prompt: |
+  A triangle has side lengths 7, 8, and 9.
+  Use Heron's formula. The semi-perimeter is 12.
+  Area = sqrt(12 * (12-7) * (12-8) * (12-9)).
+  Reply with the area only.
+grader:
+  type: numeric
+  snapshot: calc-heron

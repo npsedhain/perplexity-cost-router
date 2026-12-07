@@ -54,4 +54,5 @@ Cells: 34.
 - `results/charts/success_rate.png`
 - `results/charts/mean_cost.png`
 
-Computed from the runs file. Attempts for the same cell are collapsed: cost is the sum, pass/fail is the latest row. total_cost_usd sums rows that recorded a cost. unpriced_runs had no cost. mean_cost_usd divides by priced runs. cost_per_success_usd = total_cost_usd / successes. A blank cost_per_success_usd means zero successes or no priced cost. This file is generated. It is not a published measurement until the grid has been run.
+Generated from the runs log: 34 attempt(s) covering 34 cell(s). Recorded cost on those attempts is 0.25185 USD.
+Attempts for the same cell are collapsed: cost is the sum, pass/fail is the latest row. total_cost_usd sums rows that recorded a cost. unpriced_runs had no cost. mean_cost_usd divides by priced runs. cost_per_success_usd = total_cost_usd / successes. A blank cost_per_success_usd means zero successes or no priced cost.

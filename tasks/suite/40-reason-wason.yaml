@@ -1,0 +1,11 @@
+id: reason-wason
+category: no-search-reasoning
+needs_search: false
+prompt: |
+  Four cards show A, B, 2, and 3. Each card has a letter on one side and a number on the other.
+  Rule: if a card has a vowel on one side, it has an even number on the other.
+  Which cards must you turn over to test the rule?
+  Reply with the labels separated by a comma, letter before number, and no other words.
+grader:
+  type: regex
+  snapshot: reason-wason

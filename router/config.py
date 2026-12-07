@@ -75,12 +75,20 @@ class ModelCatalog(BaseModel):
 
 
 class PlanningEstimate(BaseModel):
+    """Token assumptions calibrated from the pilot log, not a guess of 2,000/400.
+
+    Search input is per web-search call. A task's ``search_calls`` scales it.
+    The 16 pilot search rows each made one ``search_web`` call, in both code
+    modes, and their input tokens ran from 4,125 to 20,293. The median of
+    those 16 inputs is the per-call figure.
+    """
+
     model_config = ConfigDict(extra="forbid")
 
-    input_tokens: int = Field(ge=0)
-    output_tokens: int = Field(ge=0)
-    web_search_calls_direct: int = Field(ge=0)
-    web_search_calls_code_mode: int = Field(ge=0)
+    no_search_input_tokens: int = Field(ge=0)
+    no_search_output_tokens: int = Field(ge=0)
+    search_input_tokens_per_call: int = Field(ge=0)
+    search_output_tokens: int = Field(ge=0)
     web_search_usd_per_call: float = Field(ge=0)
 
 

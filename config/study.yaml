@@ -24,30 +24,57 @@ max_steps_direct: 3
 max_steps_code_mode: 5
 max_steps_no_tools: 1
 
-tasks_dir: tasks/pilot
-gold_path: tasks/gold/pilot.json
+# Full 40-task suite. The original five pilot prompts are included with the
+# same ids. tasks/pilot and tasks/gold/pilot.json stay as the set that produced
+# results/runs.jsonl.
+tasks_dir: tasks/suite
+gold_path: tasks/gold/suite.json
 results_path: results/runs.jsonl
 charts_dir: results/charts
 analysis_dir: results
 
-# Planning estimate only. Not observed usage. The budget guard reserves this
-# amount before a call and then reconciles to usage.cost.total_cost.
-# web_search standard fee is $0.0025 per invocation (search_type "web").
-# The Code Mode docs example issued 4 searches in one program; direct pilot
-# prompts are written so one search can suffice. Real calls will differ.
+# Planning estimate calibrated from results/runs.jsonl (34 pilot rows).
+# Not a measurement of the 40-task grid.
+#
+# No-search input/output are the medians of the 18 no-search rows
+# (input median 80, output median 102). Grok's no-search inputs were ~1,290;
+# the median is still 80 because the other 15 rows cluster there. That
+# understates grok's no-search token bill by about a tenth of a cent per call.
+#
+# Search input per call is the median of the 16 search rows:
+# (12247 + 15782) / 2 = 14014.5, stored as 14015. Those rows' inputs ranged
+# from 4125 to 20293. Every one of them logged search_web.invocation = 1,
+# with code mode on and off, so the old assumption of 4 code-mode searches
+# is not used. Output median of those 16 rows is 141.
+#
+# A task with search_calls=N is priced as N times that per-call input, plus
+# N times the $0.0025 standard web_search fee, plus one copy of the output
+# tokens. The pilot never issued more than one search, so the N-times input
+# term is a linear extrapolation.
+#
+# The live budget guard does not reserve this figure once the log already has
+# a cost for the same endpoint, model, code mode, and needs_search flag. It
+# reserves the mean of those observed costs instead, so a high plan does not
+# block a cell whose siblings came back cheaper.
 planning_estimate:
-  input_tokens: 2000
-  output_tokens: 400
-  web_search_calls_direct: 1
-  web_search_calls_code_mode: 4
+  no_search_input_tokens: 80
+  no_search_output_tokens: 102
+  search_input_tokens_per_call: 14015
+  search_output_tokens: 141
   web_search_usd_per_call: 0.0025
 
 router:
-  # Held out of baseline selection. Both are no-search tasks, so every
-  # endpoint in the pilot can serve them.
+  # Two tasks per category, held out of baseline selection. The original
+  # pilot holdouts (reason-divisible, code-line-total) stay in the list.
   holdout_task_ids:
-    - reason-divisible
+    - web-iso-numeric-sum
+    - web-highest-city
+    - calc-weighted-mean
+    - calc-bayes
     - code-line-total
+    - code-gradebook
+    - reason-divisible
+    - reason-monty
   confidence:
     max_chars_short_answer: 200
     refusal_substrings:

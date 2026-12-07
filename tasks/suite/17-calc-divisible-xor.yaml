@@ -1,0 +1,9 @@
+id: calc-divisible-xor
+category: multi-step-calc
+needs_search: false
+prompt: |
+  How many integers from 1 through 200 inclusive are divisible by 6 or by 15, but not by both?
+  Reply with the integer only.
+grader:
+  type: numeric
+  snapshot: calc-divisible-xor

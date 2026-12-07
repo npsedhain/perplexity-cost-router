@@ -40,6 +40,9 @@ class RunRecord(BaseModel):
     response_status: str | None = None
     http_status: int | None = None
     attempts: int = 1
+    # Failed tries before the final response. Each entry has attempt, reason,
+    # status_code, and whatever usage/cost that error body actually carried.
+    retries: list[dict[str, Any]] = Field(default_factory=list)
     estimate_usd: float | None = None
     started_at: str
 

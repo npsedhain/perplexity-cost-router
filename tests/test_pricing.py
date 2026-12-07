@@ -61,15 +61,27 @@ def test_planning_estimate_adds_search_fees_only_for_agent_search():
     catalog = load_models(repo_root() / "config" / "models.yaml")
     flash = catalog.get("agent", "perplexity/glm-5.3-flash")
     assumptions = PlanningEstimate(
-        input_tokens=1_000_000,
-        output_tokens=0,
-        web_search_calls_direct=1,
-        web_search_calls_code_mode=4,
+        no_search_input_tokens=1_000_000,
+        no_search_output_tokens=0,
+        search_input_tokens_per_call=1_000_000,
+        search_output_tokens=0,
         web_search_usd_per_call=0.0025,
     )
-    direct = planning_cost(flash, needs_search=True, code_mode=False, assumptions=assumptions, today=date(2026, 12, 7))
-    coded = planning_cost(flash, needs_search=True, code_mode=True, assumptions=assumptions, today=date(2026, 12, 7))
-    quiet = planning_cost(flash, needs_search=False, code_mode=False, assumptions=assumptions, today=date(2026, 12, 7))
+    direct = planning_cost(
+        flash, needs_search=True, code_mode=False, search_calls=1, assumptions=assumptions, today=date(2026, 12, 7)
+    )
+    coded = planning_cost(
+        flash, needs_search=True, code_mode=True, search_calls=1, assumptions=assumptions, today=date(2026, 12, 7)
+    )
+    five = planning_cost(
+        flash, needs_search=True, code_mode=False, search_calls=5, assumptions=assumptions, today=date(2026, 12, 7)
+    )
+    quiet = planning_cost(
+        flash, needs_search=False, code_mode=False, search_calls=0, assumptions=assumptions, today=date(2026, 12, 7)
+    )
+    # One million input tokens at the flash input rate, plus one or five tool fees.
+    # Code mode does not add searches of its own; the pilot logged one search either way.
     assert quiet == 0.15
     assert direct == 0.15 + 0.0025
-    assert coded == 0.15 + 0.01
+    assert coded == direct
+    assert five == 5 * 0.15 + 5 * 0.0025

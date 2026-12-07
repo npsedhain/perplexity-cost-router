@@ -1,13 +1,16 @@
 """Hard spend guard.
 
-The guard sums recorded ``total_cost`` (or the labeled fallback) and refuses to
-start a call whose reservation would push spent + in-flight reservations over
-``max_spend_usd``.
+The guard sums recorded cost and refuses to start a call whose reservation
+would push spent + in-flight reservations over ``max_spend_usd``.
 
-A reservation uses the planning estimate. After the call, ``reconcile`` releases
-the reservation and adds the actual cost. If the actual cost is higher than the
-estimate, a later call is stopped, but the call that already returned is kept:
-the API does not quote the price up front.
+The reservation is the mean observed cost of the same endpoint, model, code
+mode, and needs_search flag, once any such row exists. Otherwise it is the
+config planning estimate. A high planning estimate therefore does not block a
+cell whose siblings have already come back far cheaper. After the call,
+``reconcile`` drops the reservation and adds the observed cost, including any
+cost a failed retry actually reported. The API does not quote a price up front,
+so a cell that returns above the reservation can push the total over the cap;
+later cells then stop.
 
 HTTP errors are not documented to include ``usage.cost``. A timed-out request
 may have been billed without a figure we can add. The guard only sums costs it
@@ -21,7 +24,9 @@ plus this estimate exceeds the cap even with nothing in flight.
 from __future__ import annotations
 
 import threading
+from collections import defaultdict
 from enum import Enum
+from typing import Any
 
 # A millionth of a dollar. Stops float dust from tripping the cap, and still
 # catches anything a person would call an overrun.
@@ -105,3 +110,58 @@ class BudgetGuard:
         if self.spent + self.reserved + estimate > self.max_spend_usd + _EPS:
             return Reserve.TIMED_OUT
         return Reserve.RESERVED
+
+
+class ObservedCosts:
+    """Mean billed cost for one endpoint × model × code mode × needs_search.
+
+    ``needs_search`` is part of the key because a no-search call and a search
+    call on the same model and code mode are not the same price. The pilot's
+    grok-4.7 code-mode-off rows were about $0.002 without search and $0.02–$0.04
+    with search.
+    """
+
+    def __init__(self, rows: list[dict[str, Any]] | None = None):
+        self._lock = threading.Lock()
+        self._values: dict[tuple, list[float]] = defaultdict(list)
+        for row in rows or []:
+            self.add(
+                row.get("endpoint"),
+                row.get("model"),
+                row.get("code_mode"),
+                row.get("needs_search"),
+                row.get("cost_usd"),
+            )
+
+    @staticmethod
+    def key(endpoint: object, model: object, code_mode: object, needs_search: object) -> tuple:
+        return (str(endpoint), str(model), bool(code_mode), bool(needs_search))
+
+    def mean(self, endpoint: object, model: object, code_mode: object, needs_search: object) -> float | None:
+        with self._lock:
+            values = self._values.get(self.key(endpoint, model, code_mode, needs_search))
+            if not values:
+                return None
+            return sum(values) / len(values)
+
+    def add(
+        self,
+        endpoint: object,
+        model: object,
+        code_mode: object,
+        needs_search: object,
+        cost: float | None,
+    ) -> None:
+        if cost is None or endpoint is None or model is None:
+            return
+        with self._lock:
+            self._values[self.key(endpoint, model, code_mode, needs_search)].append(float(cost))
+
+
+def reservation_usd(observed: ObservedCosts, *, endpoint, model, code_mode, needs_search, config_estimate: float) -> float:
+    """Observed mean for this arm, or the config estimate when nothing has been seen."""
+
+    mean = observed.mean(endpoint, model, code_mode, needs_search)
+    if mean is None:
+        return float(config_estimate)
+    return mean

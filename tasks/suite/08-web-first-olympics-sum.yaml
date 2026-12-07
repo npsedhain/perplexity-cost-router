@@ -1,0 +1,13 @@
+id: web-first-olympics-sum
+category: web-lookup
+needs_search: true
+prompt: |
+  If a web search tool is available, look up each item in its own search before you combine them. If you can call search from code, do one search per item and combine the values in the program.
+
+  Add the years in which Athens, Paris, Tokyo, Mexico City, and Seoul each hosted the Summer Olympics for the first time.
+  Use the first Summer Games in each city, not a later return.
+  Reply with the integer only.
+grader:
+  type: numeric
+  snapshot: web-first-olympics-sum
+search_calls: 5

@@ -1,0 +1,11 @@
+id: calc-annuity
+category: multi-step-calc
+needs_search: false
+prompt: |
+  A loan of 5000 is repaid by 12 equal monthly payments.
+  The nominal annual interest rate is 6%, compounded monthly, so the monthly rate is 0.005.
+  Use the standard annuity payment: principal * r * (1+r)^n / ((1+r)^n - 1).
+  Reply with the monthly payment only.
+grader:
+  type: numeric
+  snapshot: calc-annuity

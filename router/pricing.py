@@ -104,21 +104,37 @@ def planning_cost(
     *,
     needs_search: bool,
     code_mode: bool,
+    search_calls: int,
     assumptions: PlanningEstimate,
     today: date,
 ) -> float:
-    """Planning figure: assumed tokens × published rates, plus assumed search fees.
+    """Planning figure: calibrated token counts × published rates, plus search fees.
 
     This is not a measurement. The dry-run prints it so a person can see whether
     the grid fits in the cap before any request is sent.
+
+    ``code_mode`` does not change the search-call count. All 16 pilot search
+    rows invoked ``search_web`` once, with code mode on and off. Multi-entity
+    tasks set ``search_calls`` above 1. Each extra call adds another
+    ``search_input_tokens_per_call`` of input, because the pilot's input was
+    dominated by the pages from that one search, plus another tool fee.
+    Output tokens stayed near ``search_output_tokens`` and are not scaled.
+    That input scaling is a linear extrapolation: the pilot never issued more
+    than one search, so a five-lookup task may not land on five times the tokens.
     """
 
-    rates, _notes = rates_for_tokens(model, assumptions.input_tokens, today)
-    cost = token_usd(assumptions.input_tokens, assumptions.output_tokens, 0, 0, rates)
+    _ = code_mode
     if needs_search and model.endpoint == "agent":
-        calls = assumptions.web_search_calls_code_mode if code_mode else assumptions.web_search_calls_direct
-        cost += calls * assumptions.web_search_usd_per_call
-    return cost
+        calls = max(int(search_calls), 1)
+        input_tokens = assumptions.search_input_tokens_per_call * calls
+        output_tokens = assumptions.search_output_tokens
+        fees = calls * assumptions.web_search_usd_per_call
+    else:
+        input_tokens = assumptions.no_search_input_tokens
+        output_tokens = assumptions.no_search_output_tokens
+        fees = 0.0
+    rates, _notes = rates_for_tokens(model, input_tokens, today)
+    return token_usd(input_tokens, output_tokens, 0, 0, rates) + fees
 
 
 def rates_untrusted(model: ModelSpec, today: date) -> bool:

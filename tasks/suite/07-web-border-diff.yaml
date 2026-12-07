@@ -1,0 +1,13 @@
+id: web-border-diff
+category: web-lookup
+needs_search: true
+prompt: |
+  If a web search tool is available, look up each item in its own search before you combine them. If you can call search from code, do one search per item and combine the values in the program.
+
+  How many more sovereign states share a land border with Germany than with Portugal?
+  Count land borders only. Do not count maritime-only neighbors.
+  Reply with the integer only.
+grader:
+  type: numeric
+  snapshot: web-border-diff
+search_calls: 2

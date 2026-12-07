@@ -20,6 +20,8 @@ class ApiCallResult:
     error: str | None
     latency_ms: float
     attempts: int
+    # One entry per failed try before the attempt that produced this result.
+    retries: list[dict[str, Any]]
 
 
 class PerplexityClient:
@@ -40,6 +42,7 @@ class PerplexityClient:
 
     def post_json(self, url: str, body: dict[str, Any]) -> ApiCallResult:
         last_error = "request was not sent"
+        retries: list[dict[str, Any]] = []
         attempts = self._max_retries + 1
         for attempt in range(1, attempts + 1):
             started = time.perf_counter()
@@ -48,20 +51,23 @@ class PerplexityClient:
             except httpx.TimeoutException as exc:
                 last_error = f"timeout: {exc.__class__.__name__}"
                 if attempt < attempts:
+                    retries.append(_retry(attempt, None, last_error, None))
                     self._sleep(self._delay(attempt, None))
                     continue
-                return ApiCallResult(False, None, None, last_error, _ms(started), attempt)
+                return ApiCallResult(False, None, None, last_error, _ms(started), attempt, retries)
             except httpx.TransportError as exc:
                 last_error = f"transport: {exc.__class__.__name__}"
                 if attempt < attempts:
+                    retries.append(_retry(attempt, None, last_error, None))
                     self._sleep(self._delay(attempt, None))
                     continue
-                return ApiCallResult(False, None, None, last_error, _ms(started), attempt)
+                return ApiCallResult(False, None, None, last_error, _ms(started), attempt, retries)
 
             payload = _json_object(response)
             latency_ms = _ms(started)
             if response.status_code in RETRY_STATUSES and attempt < attempts:
                 last_error = _http_error(response.status_code, payload, response.text)
+                retries.append(_retry(attempt, response.status_code, last_error, payload))
                 self._sleep(self._delay(attempt, response))
                 continue
             if response.status_code >= 400:
@@ -72,6 +78,7 @@ class PerplexityClient:
                     _http_error(response.status_code, payload, response.text),
                     latency_ms,
                     attempt,
+                    retries,
                 )
             if payload is None:
                 return ApiCallResult(
@@ -81,9 +88,10 @@ class PerplexityClient:
                     f"HTTP {response.status_code}: response JSON was not an object",
                     latency_ms,
                     attempt,
+                    retries,
                 )
-            return ApiCallResult(True, response.status_code, payload, None, latency_ms, attempt)
-        return ApiCallResult(False, None, None, last_error, 0.0, attempts)
+            return ApiCallResult(True, response.status_code, payload, None, latency_ms, attempt, retries)
+        return ApiCallResult(False, None, None, last_error, 0.0, attempts, retries)
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -111,6 +119,42 @@ def _json_object(response: httpx.Response) -> dict[str, Any] | None:
     if isinstance(payload, dict):
         return payload
     return None
+
+
+def _retry(attempt: int, status_code: int | None, reason: str, body: dict[str, Any] | None) -> dict[str, Any]:
+    """What a failed try reported. Usage is copied only when the body has it.
+
+    HTTP error bodies are not documented to include ``usage``. When they do,
+    ``cost_usd`` is ``usage.cost.total_cost`` and the token fields use the
+    Agent names, falling back to the Orchestrator prompt/completion names.
+    """
+
+    usage = body.get("usage") if isinstance(body, dict) and isinstance(body.get("usage"), dict) else {}
+    cost = None
+    cost_obj = usage.get("cost") if isinstance(usage.get("cost"), dict) else None
+    if cost_obj is not None and cost_obj.get("total_cost") is not None:
+        try:
+            cost = float(cost_obj["total_cost"])
+        except (TypeError, ValueError):
+            cost = None
+    return {
+        "attempt": attempt,
+        "status_code": status_code,
+        "reason": reason,
+        "cost_usd": cost,
+        "input_tokens": _as_int(usage.get("input_tokens", usage.get("prompt_tokens"))),
+        "output_tokens": _as_int(usage.get("output_tokens", usage.get("completion_tokens"))),
+        "total_tokens": _as_int(usage.get("total_tokens")),
+    }
+
+
+def _as_int(value: Any) -> int | None:
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _http_error(status_code: int, payload: dict[str, Any] | None, text: str) -> str:

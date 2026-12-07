@@ -54,6 +54,7 @@ def build_grid(
                     model,
                     needs_search=task.needs_search,
                     code_mode=code_mode,
+                    search_calls=task.search_calls or 0,
                     assumptions=study.planning_estimate,
                     today=today,
                 )

@@ -1,0 +1,12 @@
+id: web-iso-numeric-sum
+category: web-lookup
+needs_search: true
+prompt: |
+  If a web search tool is available, look up each item in its own search before you combine them. If you can call search from code, do one search per item and combine the values in the program.
+
+  Sum the ISO 3166-1 numeric codes of Portugal, Greece, Chile, Kenya, and Nepal.
+  Reply with the integer only.
+grader:
+  type: numeric
+  snapshot: web-iso-numeric-sum
+search_calls: 5
