@@ -1,0 +1,11 @@
+endpoint,model,code_mode,runs,successes,success_rate,total_cost_usd,mean_cost_usd,cost_per_success_usd,unpriced_runs
+agent,google/gemini-3.8-flash,off,5,5,1.000000,0.026950,0.005390,0.005390,0
+agent,google/gemini-3.8-flash,on,2,2,1.000000,0.025230,0.012615,0.012615,0
+agent,perplexity/glm-5.3,off,5,5,1.000000,0.037710,0.007542,0.007542,0
+agent,perplexity/glm-5.3,on,2,2,1.000000,0.030790,0.015395,0.015395,0
+agent,perplexity/glm-5.3-flash,off,5,5,1.000000,0.008610,0.001722,0.001722,0
+agent,perplexity/glm-5.3-flash,on,2,2,1.000000,0.007750,0.003875,0.003875,0
+agent,xai/grok-4.7,off,5,5,1.000000,0.060360,0.012072,0.012072,0
+agent,xai/grok-4.7,on,2,2,1.000000,0.054450,0.027225,0.027225,0
+orchestrator,perplexity/deepseek-v4.1-flash,off,3,3,1.000000,0.000000,0.000000,0.000000,0
+orchestrator,perplexity/glm-5.3-flash,off,3,3,1.000000,0.000000,0.000000,0.000000,0
