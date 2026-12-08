@@ -1,52 +1,52 @@
 # Cost per success
 
-Cells: 34.
+Cells: 260.
 
 ## Endpoint × model × code mode
 
 | endpoint | model | code_mode | runs | successes | success_rate | total_cost_usd | mean_cost_usd | cost_per_success_usd | unpriced_runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| agent | google/gemini-3.8-flash | off | 5 | 5 | 1.0000 | 0.026950 | 0.005390 | 0.005390 | 0 |
-| agent | google/gemini-3.8-flash | on | 2 | 2 | 1.0000 | 0.025230 | 0.012615 | 0.012615 | 0 |
-| agent | perplexity/glm-5.3 | off | 5 | 5 | 1.0000 | 0.037710 | 0.007542 | 0.007542 | 0 |
-| agent | perplexity/glm-5.3 | on | 2 | 2 | 1.0000 | 0.030790 | 0.015395 | 0.015395 | 0 |
-| agent | perplexity/glm-5.3-flash | off | 5 | 5 | 1.0000 | 0.008610 | 0.001722 | 0.001722 | 0 |
-| agent | perplexity/glm-5.3-flash | on | 2 | 2 | 1.0000 | 0.007750 | 0.003875 | 0.003875 | 0 |
-| agent | xai/grok-4.7 | off | 5 | 5 | 1.0000 | 0.060360 | 0.012072 | 0.012072 | 0 |
-| agent | xai/grok-4.7 | on | 2 | 2 | 1.0000 | 0.054450 | 0.027225 | 0.027225 | 0 |
-| orchestrator | perplexity/deepseek-v4.1-flash | off | 3 | 3 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
-| orchestrator | perplexity/glm-5.3-flash | off | 3 | 3 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
+| agent | google/gemini-3.8-flash | off | 40 | 34 | 0.8500 | 0.282420 | 0.007060 | 0.008306 | 0 |
+| agent | google/gemini-3.8-flash | on | 10 | 10 | 1.0000 | 0.257110 | 0.025711 | 0.025711 | 0 |
+| agent | perplexity/glm-5.3 | off | 40 | 34 | 0.8500 | 0.524030 | 0.013101 | 0.015413 | 0 |
+| agent | perplexity/glm-5.3 | on | 10 | 10 | 1.0000 | 0.241280 | 0.024128 | 0.024128 | 0 |
+| agent | perplexity/glm-5.3-flash | off | 40 | 29 | 0.7250 | 0.142120 | 0.003553 | 0.004901 | 0 |
+| agent | perplexity/glm-5.3-flash | on | 10 | 6 | 0.6000 | 0.095290 | 0.009529 | 0.015882 | 0 |
+| agent | xai/grok-4.7 | off | 40 | 33 | 0.8250 | 0.931060 | 0.023873 | 0.028214 | 1 |
+| agent | xai/grok-4.7 | on | 10 | 10 | 1.0000 | 0.472790 | 0.047279 | 0.047279 | 0 |
+| orchestrator | perplexity/deepseek-v4.1-flash | off | 30 | 24 | 0.8000 | 0.000000 | 0.000000 | 0.000000 | 0 |
+| orchestrator | perplexity/glm-5.3-flash | off | 30 | 20 | 0.6667 | 0.000000 | 0.000000 | 0.000000 | 0 |
 
 ## By category
 
 | category | endpoint | model | code_mode | runs | successes | success_rate | total_cost_usd | mean_cost_usd | cost_per_success_usd | unpriced_runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| code-structured | agent | google/gemini-3.8-flash | off | 1 | 1 | 1.0000 | 0.001270 | 0.001270 | 0.001270 | 0 |
-| code-structured | agent | perplexity/glm-5.3 | off | 1 | 1 | 1.0000 | 0.000600 | 0.000600 | 0.000600 | 0 |
-| code-structured | agent | perplexity/glm-5.3-flash | off | 1 | 1 | 1.0000 | 0.000060 | 0.000060 | 0.000060 | 0 |
-| code-structured | agent | xai/grok-4.7 | off | 1 | 1 | 1.0000 | 0.001490 | 0.001490 | 0.001490 | 0 |
-| code-structured | orchestrator | perplexity/deepseek-v4.1-flash | off | 1 | 1 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
-| code-structured | orchestrator | perplexity/glm-5.3-flash | off | 1 | 1 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
-| multi-step-calc | agent | google/gemini-3.8-flash | off | 1 | 1 | 1.0000 | 0.000550 | 0.000550 | 0.000550 | 0 |
-| multi-step-calc | agent | perplexity/glm-5.3 | off | 1 | 1 | 1.0000 | 0.000440 | 0.000440 | 0.000440 | 0 |
-| multi-step-calc | agent | perplexity/glm-5.3-flash | off | 1 | 1 | 1.0000 | 0.000040 | 0.000040 | 0.000040 | 0 |
-| multi-step-calc | agent | xai/grok-4.7 | off | 1 | 1 | 1.0000 | 0.001950 | 0.001950 | 0.001950 | 0 |
-| multi-step-calc | orchestrator | perplexity/deepseek-v4.1-flash | off | 1 | 1 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
-| multi-step-calc | orchestrator | perplexity/glm-5.3-flash | off | 1 | 1 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
-| no-search-reasoning | agent | google/gemini-3.8-flash | off | 1 | 1 | 1.0000 | 0.000990 | 0.000990 | 0.000990 | 0 |
-| no-search-reasoning | agent | perplexity/glm-5.3 | off | 1 | 1 | 1.0000 | 0.000410 | 0.000410 | 0.000410 | 0 |
-| no-search-reasoning | agent | perplexity/glm-5.3-flash | off | 1 | 1 | 1.0000 | 0.000040 | 0.000040 | 0.000040 | 0 |
-| no-search-reasoning | agent | xai/grok-4.7 | off | 1 | 1 | 1.0000 | 0.002010 | 0.002010 | 0.002010 | 0 |
-| no-search-reasoning | orchestrator | perplexity/deepseek-v4.1-flash | off | 1 | 1 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
-| no-search-reasoning | orchestrator | perplexity/glm-5.3-flash | off | 1 | 1 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
-| web-lookup | agent | google/gemini-3.8-flash | off | 2 | 2 | 1.0000 | 0.024140 | 0.012070 | 0.012070 | 0 |
-| web-lookup | agent | google/gemini-3.8-flash | on | 2 | 2 | 1.0000 | 0.025230 | 0.012615 | 0.012615 | 0 |
-| web-lookup | agent | perplexity/glm-5.3 | off | 2 | 2 | 1.0000 | 0.036260 | 0.018130 | 0.018130 | 0 |
-| web-lookup | agent | perplexity/glm-5.3 | on | 2 | 2 | 1.0000 | 0.030790 | 0.015395 | 0.015395 | 0 |
-| web-lookup | agent | perplexity/glm-5.3-flash | off | 2 | 2 | 1.0000 | 0.008470 | 0.004235 | 0.004235 | 0 |
-| web-lookup | agent | perplexity/glm-5.3-flash | on | 2 | 2 | 1.0000 | 0.007750 | 0.003875 | 0.003875 | 0 |
-| web-lookup | agent | xai/grok-4.7 | off | 2 | 2 | 1.0000 | 0.054910 | 0.027455 | 0.027455 | 0 |
-| web-lookup | agent | xai/grok-4.7 | on | 2 | 2 | 1.0000 | 0.054450 | 0.027225 | 0.027225 | 0 |
+| code-structured | agent | google/gemini-3.8-flash | off | 10 | 8 | 0.8000 | 0.022480 | 0.002248 | 0.002810 | 0 |
+| code-structured | agent | perplexity/glm-5.3 | off | 10 | 8 | 0.8000 | 0.012080 | 0.001208 | 0.001510 | 0 |
+| code-structured | agent | perplexity/glm-5.3-flash | off | 10 | 7 | 0.7000 | 0.001200 | 0.000120 | 0.000171 | 0 |
+| code-structured | agent | xai/grok-4.7 | off | 10 | 8 | 0.8000 | 0.035000 | 0.003500 | 0.004375 | 0 |
+| code-structured | orchestrator | perplexity/deepseek-v4.1-flash | off | 10 | 8 | 0.8000 | 0.000000 | 0.000000 | 0.000000 | 0 |
+| code-structured | orchestrator | perplexity/glm-5.3-flash | off | 10 | 8 | 0.8000 | 0.000000 | 0.000000 | 0.000000 | 0 |
+| multi-step-calc | agent | google/gemini-3.8-flash | off | 10 | 7 | 0.7000 | 0.027000 | 0.002700 | 0.003857 | 0 |
+| multi-step-calc | agent | perplexity/glm-5.3 | off | 10 | 7 | 0.7000 | 0.030630 | 0.003063 | 0.004376 | 0 |
+| multi-step-calc | agent | perplexity/glm-5.3-flash | off | 10 | 4 | 0.4000 | 0.002830 | 0.000283 | 0.000707 | 0 |
+| multi-step-calc | agent | xai/grok-4.7 | off | 10 | 5 | 0.5000 | 0.120680 | 0.013409 | 0.024136 | 1 |
+| multi-step-calc | orchestrator | perplexity/deepseek-v4.1-flash | off | 10 | 6 | 0.6000 | 0.000000 | 0.000000 | 0.000000 | 0 |
+| multi-step-calc | orchestrator | perplexity/glm-5.3-flash | off | 10 | 4 | 0.4000 | 0.000000 | 0.000000 | 0.000000 | 0 |
+| no-search-reasoning | agent | google/gemini-3.8-flash | off | 10 | 9 | 0.9000 | 0.023730 | 0.002373 | 0.002637 | 0 |
+| no-search-reasoning | agent | perplexity/glm-5.3 | off | 10 | 9 | 0.9000 | 0.010740 | 0.001074 | 0.001193 | 0 |
+| no-search-reasoning | agent | perplexity/glm-5.3-flash | off | 10 | 9 | 0.9000 | 0.000970 | 0.000097 | 0.000108 | 0 |
+| no-search-reasoning | agent | xai/grok-4.7 | off | 10 | 10 | 1.0000 | 0.043450 | 0.004345 | 0.004345 | 0 |
+| no-search-reasoning | orchestrator | perplexity/deepseek-v4.1-flash | off | 10 | 10 | 1.0000 | 0.000000 | 0.000000 | 0.000000 | 0 |
+| no-search-reasoning | orchestrator | perplexity/glm-5.3-flash | off | 10 | 8 | 0.8000 | 0.000000 | 0.000000 | 0.000000 | 0 |
+| web-lookup | agent | google/gemini-3.8-flash | off | 10 | 10 | 1.0000 | 0.209210 | 0.020921 | 0.020921 | 0 |
+| web-lookup | agent | google/gemini-3.8-flash | on | 10 | 10 | 1.0000 | 0.257110 | 0.025711 | 0.025711 | 0 |
+| web-lookup | agent | perplexity/glm-5.3 | off | 10 | 10 | 1.0000 | 0.470580 | 0.047058 | 0.047058 | 0 |
+| web-lookup | agent | perplexity/glm-5.3 | on | 10 | 10 | 1.0000 | 0.241280 | 0.024128 | 0.024128 | 0 |
+| web-lookup | agent | perplexity/glm-5.3-flash | off | 10 | 9 | 0.9000 | 0.137120 | 0.013712 | 0.015236 | 0 |
+| web-lookup | agent | perplexity/glm-5.3-flash | on | 10 | 6 | 0.6000 | 0.095290 | 0.009529 | 0.015882 | 0 |
+| web-lookup | agent | xai/grok-4.7 | off | 10 | 10 | 1.0000 | 0.731930 | 0.073193 | 0.073193 | 0 |
+| web-lookup | agent | xai/grok-4.7 | on | 10 | 10 | 1.0000 | 0.472790 | 0.047279 | 0.047279 | 0 |
 
 ## Charts
 
@@ -54,5 +54,5 @@ Cells: 34.
 - `results/charts/success_rate.png`
 - `results/charts/mean_cost.png`
 
-Generated from the runs log: 34 attempt(s) covering 34 cell(s). Recorded cost on those attempts is 0.25185 USD.
+Generated from the runs log: 271 attempt(s) covering 260 cell(s). Recorded cost on those attempts is 2.94610 USD.
 Attempts for the same cell are collapsed: cost is the sum, pass/fail is the latest row. total_cost_usd sums rows that recorded a cost. unpriced_runs had no cost. mean_cost_usd divides by priced runs. cost_per_success_usd = total_cost_usd / successes. A blank cost_per_success_usd means zero successes or no priced cost.
