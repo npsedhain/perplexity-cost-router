@@ -105,3 +105,29 @@ def test_python_function_path_is_restricted():
         resolve_python_grader("os.system")
     with pytest.raises(ValueError):
         resolve_python_grader("router.pilot_graders.missing")
+
+
+def test_text_graders_read_the_final_answer_line():
+    from router.graders import GraderSpec, grade
+
+    regex = GraderSpec(type="regex", snapshot="s")
+    gold = {"pattern": r"(?i)\A\s*yes\s*\.?\s*\Z"}
+    assert grade(regex, "Final answer: yes", gold).passed
+    assert grade(regex, "Yes.\n\nFinal answer: yes", gold).passed
+    assert not grade(regex, "Final answer: no", gold).passed
+
+    norm = GraderSpec(type="normalized_match", snapshot="s")
+    assert grade(norm, "Final answer: B", {"value": "B"}).passed
+    assert not grade(norm, "Final answer: A", {"value": "B"}).passed
+
+    exact = GraderSpec(type="exact", snapshot="s")
+    assert grade(exact, "312211\n\nFinal answer: 312211", {"value": "312211"}).passed
+
+
+def test_json_object_followed_by_a_repeated_final_answer_object():
+    from router.graders import extract_json_object
+
+    text = '{"n": 5, "mean": 22}\n\nFinal answer: {"n": 5, "mean": 22}'
+    assert extract_json_object(text) == {"n": 5, "mean": 22}
+    assert extract_json_object('```json\n{"a": 1}\n```\nFinal answer: 1') == {"a": 1}
+    assert extract_json_object("no object here") is None

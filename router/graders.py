@@ -102,6 +102,20 @@ def normalize(text: str) -> str:
     return collapsed.strip(" \t\n\r.\"'`")
 
 
+def final_answer_text(text: str) -> str:
+    """The value on the last ``Final answer:`` line, or the whole text.
+
+    Suite prompts end with ``Final answer: <value>``. Text graders (exact,
+    normalized_match, regex) compare that value so a model that also writes the
+    answer above that line, or only writes the line, still grades on the value.
+    """
+
+    found = _FINAL_ANSWER.findall(text or "")
+    if found:
+        return found[-1].strip().strip("*").strip()
+    return text or ""
+
+
 def extract_number(text: str) -> float | None:
     """Pull one number from a model answer.
 
@@ -168,21 +182,34 @@ def _month_matches(expected: object, actual: object) -> bool:
 
 
 def extract_json_object(text: str) -> dict[str, Any] | None:
+    """First JSON object in the answer.
+
+    A fenced block wins. Otherwise each ``{`` is tried in order with a JSON
+    decoder, so an object followed by ``Final answer: {...}`` (the same object
+    repeated) still parses instead of failing on the span between them.
+    """
+
     raw = text or ""
-    fenced = re.search(r"```(?:json)?\s*(\{.*\})\s*```", raw, flags=re.DOTALL)
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw, flags=re.DOTALL)
     if fenced:
-        raw = fenced.group(1)
-    start = raw.find("{")
-    end = raw.rfind("}")
-    if start < 0 or end <= start:
-        return None
-    try:
-        value = json.loads(raw[start : end + 1])
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(value, dict):
-        return None
-    return value
+        try:
+            value = json.loads(fenced.group(1))
+            if isinstance(value, dict):
+                return value
+        except json.JSONDecodeError:
+            pass
+    decoder = json.JSONDecoder()
+    index = raw.find("{")
+    while index >= 0:
+        try:
+            value, _end = decoder.raw_decode(raw, index)
+        except json.JSONDecodeError:
+            index = raw.find("{", index + 1)
+            continue
+        if isinstance(value, dict):
+            return value
+        index = raw.find("{", index + 1)
+    return None
 
 
 def resolve_python_grader(dotted: str) -> Callable[[str, dict[str, Any]], GradeResult]:
@@ -204,15 +231,16 @@ def grade(spec: GraderSpec, answer: str | None, gold: dict[str, Any]) -> GradeRe
     text = answer or ""
     if spec.type == "exact":
         expected = str(gold["value"])
-        passed = text == expected
+        passed = text == expected or final_answer_text(text) == expected
         return GradeResult(passed=passed, grader="exact", detail=f"exact match against snapshot {spec.snapshot}")
     if spec.type == "normalized_match":
         expected = normalize(str(gold["value"]))
-        passed = normalize(text) == expected
+        candidate = final_answer_text(text)
+        passed = normalize(text) == expected or normalize(candidate) == expected
         return GradeResult(
             passed=passed,
             grader="normalized_match",
-            detail=f"normalized {normalize(text)!r} vs {expected!r}",
+            detail=f"normalized {normalize(candidate)!r} vs {expected!r}",
         )
     if spec.type == "numeric":
         expected = float(gold["value"])
@@ -234,7 +262,7 @@ def grade(spec: GraderSpec, answer: str | None, gold: dict[str, Any]) -> GradeRe
         )
     if spec.type == "regex":
         pattern = str(gold["pattern"])
-        passed = re.search(pattern, text) is not None
+        passed = re.search(pattern, text) is not None or re.search(pattern, final_answer_text(text)) is not None
         return GradeResult(passed=passed, grader="regex", detail=f"pattern {pattern}")
     if spec.type == "json_fields":
         return _grade_json_fields(text, gold)
