@@ -5,6 +5,8 @@ prompt: |
   A condition has prevalence 0.01. A test has sensitivity 0.99 and false-positive rate 0.05.
   A person tests positive. What is the probability they have the condition?
   Reply with a decimal only, not a fraction.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: calc-bayes

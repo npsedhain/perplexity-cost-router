@@ -7,6 +7,8 @@ prompt: |
   Sum the ITU-T E.164 country calling codes of Norway, Portugal, Chile, Kenya, and Nepal.
   Use the code you dial, without a plus sign and without a trunk prefix.
   Reply with the integer only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: web-calling-code-sum

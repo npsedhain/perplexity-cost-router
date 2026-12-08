@@ -27,6 +27,8 @@ class RunRecord(BaseModel):
     passed: bool | None = None
     grader: str | None = None
     grade_detail: str | None = None
+    # Previous grade, kept when `router regrade` applies the current graders.
+    grade_v1: dict[str, Any] | None = None
     cost_usd: float | None = None
     cost_source: str | None = None
     currency: str | None = None

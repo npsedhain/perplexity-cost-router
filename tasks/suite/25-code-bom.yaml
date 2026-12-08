@@ -5,6 +5,8 @@ prompt: |
   Return a single JSON object and nothing else.
   A widget needs 2 bolts and 1 plate. A plate needs 3 bolts. An order is 5 widgets.
   Keys: widgets, plates, bolts. bolts includes the bolts on the widgets and the bolts on the plates.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: json_fields
   snapshot: code-bom

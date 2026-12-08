@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import math
 import re
 from typing import Any, Callable, Literal
 
@@ -13,6 +14,49 @@ AnswerShape = Literal["short_text", "number", "json", "generic"]
 GraderType = Literal["exact", "normalized_match", "numeric", "regex", "json_fields", "python"]
 
 _NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?")
+# Longer forms first so 45/7 and 12√5 are one value, not the trailing integer.
+_EXPRESSION = re.compile(
+    r"""
+    (?P<surd>
+        (?P<sign>-)?
+        (?P<coef>\d+(?:\.\d+)?)?
+        \s*(?:\*|x|×)?\s*
+        (?:√|sqrt\s*\()\s*
+        (?P<rad>\d+(?:\.\d+)?)
+        \s*\)?
+    )
+    | (?P<frac>
+        (?P<num>-?\d+(?:\.\d+)?)
+        \s*/\s*
+        (?P<den>-?\d+(?:\.\d+)?)
+      )
+    | (?P<plain>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)
+    """,
+    re.VERBOSE,
+)
+_FINAL_ANSWER = re.compile(r"(?im)^[ \t>*-]*final answer\s*[:：]\s*(.+)$")
+_ANSWER_LINE = re.compile(r"(?im)^[ \t>*-]*answer\s*[:：]\s*(.+)$")
+_BOLD = re.compile(r"\*\*([^*]+)\*\*")
+_MONTHS = {
+    name: index
+    for index, name in enumerate(
+        [
+            "january",
+            "february",
+            "march",
+            "april",
+            "may",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+        ],
+        start=1,
+    )
+}
 
 
 class GradeResult(BaseModel):
@@ -59,20 +103,68 @@ def normalize(text: str) -> str:
 
 
 def extract_number(text: str) -> float | None:
-    """Last plain number in ``text``.
+    """Pull one number from a model answer.
 
-    Thousands separators are not understood: ``1,000`` yields ``1`` and then
-    ``000``. Prompts in this study ask for a bare number. The last match is
-    used so a sentence like ``the answer is 79`` still grades.
+    Order: a ``Final answer:`` line, then a ``**bold**`` value, then the first
+    expression on an ``Answer:`` line, then the last expression in the text.
+    An expression may be a plain number, a fraction (``45/7``), or a surd
+    (``12√5``, ``sqrt(5)``). Thousands separators are not understood.
     """
 
-    matches = _NUMBER.findall(text or "")
-    if not matches:
+    raw = text or ""
+    for piece in _FINAL_ANSWER.findall(raw):
+        value = _expression_in(piece, first=True)
+        if value is not None:
+            return value
+    bolds = _BOLD.findall(raw)
+    for piece in reversed(bolds):
+        value = _expression_in(piece, first=False)
+        if value is not None:
+            return value
+    answer_lines = _ANSWER_LINE.findall(raw)
+    if answer_lines:
+        value = _expression_in(answer_lines[-1], first=True)
+        if value is not None:
+            return value
+    return _expression_in(raw, first=False)
+
+
+def _expression_in(piece: str, *, first: bool) -> float | None:
+    found = list(_EXPRESSION.finditer(piece or ""))
+    if not found:
         return None
+    match = found[0] if first else found[-1]
+    return _value_of_match(match)
+
+
+def _value_of_match(match: re.Match[str]) -> float | None:
+    if match.group("rad") is not None:
+        coef = float(match.group("coef") or 1)
+        if match.group("sign"):
+            coef = -coef
+        return coef * math.sqrt(float(match.group("rad")))
+    if match.group("frac") is not None:
+        den = float(match.group("den"))
+        if den == 0:
+            return None
+        return float(match.group("num")) / den
     try:
-        return float(matches[-1])
-    except ValueError:
+        return float(match.group("plain"))
+    except (TypeError, ValueError):
         return None
+
+
+def _month_matches(expected: object, actual: object) -> bool:
+    """Month fields may be 3 or \"March\". Other numeric fields stay numeric."""
+
+    if not isinstance(actual, str):
+        return False
+    name = actual.strip().casefold().rstrip(".")
+    if name in _MONTHS:
+        return int(float(expected)) == _MONTHS[name]
+    if name.isdigit():
+        return int(name) == int(float(expected))
+    return False
 
 
 def extract_json_object(text: str) -> dict[str, Any] | None:
@@ -128,7 +220,13 @@ def grade(spec: GraderSpec, answer: str | None, gold: dict[str, Any]) -> GradeRe
         got = extract_number(text)
         if got is None:
             return GradeResult(passed=False, grader="numeric", detail="no number in the answer")
-        passed = abs(got - expected) <= tolerance
+        targets = [(expected, tolerance)]
+        for extra in gold.get("also_accept") or []:
+            if isinstance(extra, dict):
+                targets.append((float(extra["value"]), float(extra.get("tolerance", 0))))
+            else:
+                targets.append((float(extra), 0.0))
+        passed = any(abs(got - value) <= tol for value, tol in targets)
         return GradeResult(
             passed=passed,
             grader="numeric",
@@ -165,7 +263,16 @@ def _grade_json_fields(text: str, gold: dict[str, Any]) -> GradeResult:
         if isinstance(expected, bool):
             if actual is not expected:
                 problems.append(f"{key}={actual!r}")
-        elif isinstance(expected, (int, float)):
+        elif isinstance(actual, list) and key in (gold.get("list_or_count") or {}):
+            expected_items = gold["list_or_count"][key]
+            if {str(item) for item in actual} != {str(item) for item in expected_items}:
+                problems.append(f"{key}={actual!r}")
+        elif isinstance(expected, (int, float)) and not isinstance(expected, bool):
+            if isinstance(actual, list):
+                problems.append(f"{key}={actual!r}")
+                continue
+            if key == "month" and _month_matches(expected, actual):
+                continue
             try:
                 if abs(float(actual) - float(expected)) > tolerance:
                     problems.append(f"{key}={actual!r}")

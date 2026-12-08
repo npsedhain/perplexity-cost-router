@@ -5,6 +5,8 @@ prompt: |
   What is the ISO 3166-1 alpha-2 code for France?
   If a web search tool is available, search before you answer.
   Reply with the two-letter code only, with no punctuation.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: normalized_match
   snapshot: web-iso-france

@@ -6,6 +6,8 @@ prompt: |
   Keys: sku (string), qty (number), unit_price (number), line_total (number).
   The item is sku PEN-1, quantity 3, unit price 4.50.
   line_total must equal qty * unit_price.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: json_fields
   snapshot: code-line-total

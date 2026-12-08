@@ -6,6 +6,8 @@ prompt: |
   A meeting starts at 2:40 p.m. and lasts 95 minutes.
   Keys: start_minute, end_minute, duration_min.
   start_minute and end_minute are minutes from midnight, using a 24-hour clock. duration_min is 95.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: json_fields
   snapshot: code-meeting

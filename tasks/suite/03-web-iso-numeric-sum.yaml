@@ -6,6 +6,8 @@ prompt: |
 
   Sum the ISO 3166-1 numeric codes of Portugal, Greece, Chile, Kenya, and Nepal.
   Reply with the integer only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: web-iso-numeric-sum

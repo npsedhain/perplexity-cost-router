@@ -5,6 +5,8 @@ prompt: |
   Compute the population standard deviation of [4, 8, 6, 5, 12].
   Divide the sum of squared deviations by N, not by N-1. Then take the square root.
   Reply with the number only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: calc-population-sd

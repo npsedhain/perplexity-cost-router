@@ -7,6 +7,8 @@ prompt: |
   - 18 is divisible by 6.
   Question: Is 18 divisible by 3?
   Reply with yes or no only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: regex
   snapshot: reason-divisible

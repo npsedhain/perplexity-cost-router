@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 import time
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -100,11 +101,22 @@ class PerplexityClient:
         }
 
     def _delay(self, attempt: int, response: httpx.Response | None) -> float:
+        """Wait at least Retry-After on 429, otherwise exponential backoff, plus jitter.
+
+        Jitter is uniform on [0, 1] second and is added on top of the base, so a
+        Retry-After of 7s never waits less than 7s. The calibration run at
+        concurrency 2 produced 107 HTTP 429s; the default concurrency is now 1.
+        """
+
+        base = min(self._backoff_s * (2 ** (attempt - 1)), 30.0)
         if response is not None and response.status_code == 429:
-            retry_after = response.headers.get("Retry-After", "")
-            if retry_after.isdigit():
-                return min(float(retry_after), 60.0)
-        return min(self._backoff_s * (2 ** (attempt - 1)), 30.0)
+            raw = response.headers.get("Retry-After", "").strip()
+            try:
+                base = min(max(float(raw), 0.0), 60.0)
+            except ValueError:
+                pass
+        jitter = random.uniform(0.0, 1.0)
+        return min(base + jitter, 60.0)
 
 
 def _ms(started: float) -> float:

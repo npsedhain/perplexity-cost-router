@@ -5,6 +5,8 @@ prompt: |
   The look-and-say sequence starts at 1. Each next term describes the previous term.
   The first five terms are 1, 11, 21, 1211, 111221.
   What is the sixth term? Reply with digits only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: exact
   snapshot: reason-look-and-say

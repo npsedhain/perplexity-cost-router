@@ -140,9 +140,15 @@
   },
   "calc-break-even": {
     "captured_at": "2026-12-07",
-    "note": "1840 / (24.50 - 11.80) = 1840 / 12.7.",
+    "note": "Exact quotient 1840/12.7 = 144.88188976377953. The calibration models all answered 145, the whole units you must produce if you round up. The prompt allows either. 144.8819\u00b10.01 and 145 both pass.",
     "value": 144.88188976377953,
-    "tolerance": 0.01
+    "tolerance": 0.01,
+    "also_accept": [
+      {
+        "value": 145,
+        "tolerance": 0
+      }
+    ]
   },
   "code-gradebook": {
     "captured_at": "2026-12-07",
@@ -218,7 +224,7 @@
   },
   "code-weekday": {
     "captured_at": "2026-12-07",
-    "note": "2024-01-01 Monday. January has 31 days and February 2024 has 29, so 1 March is Friday. 2024 is a leap year.",
+    "note": "2024-01-01 Monday. January has 31 days and February 2024 has 29, so 1 March is Friday. 2024 is a leap year. month may be 3 or March.",
     "fields": {
       "year": 2024,
       "month": 3,
@@ -229,11 +235,31 @@
   },
   "code-passwords": {
     "captured_at": "2026-12-07",
-    "note": "Valid: Abcdefg1 and GoodPass1. The other four fail length, case, digit, or the space.",
+    "note": "Valid passwords are Abcdefg1 and GoodPass1. Invalid are abcdefg1, Abcdefgh, Abc def1, and Short1A. A field may be that count or the list of those passwords. The calibration models returned lists; both shapes pass.",
     "fields": {
       "checked": 6,
       "valid": 2,
       "invalid": 4
+    },
+    "list_or_count": {
+      "checked": [
+        "Abcdefg1",
+        "abcdefg1",
+        "Abcdefgh",
+        "Abc def1",
+        "Short1A",
+        "GoodPass1"
+      ],
+      "valid": [
+        "Abcdefg1",
+        "GoodPass1"
+      ],
+      "invalid": [
+        "abcdefg1",
+        "Abcdefgh",
+        "Abc def1",
+        "Short1A"
+      ]
     },
     "numeric_tolerance": 0
   },

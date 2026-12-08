@@ -5,6 +5,8 @@ prompt: |
   Return a single JSON object and nothing else for the numbers [1, 2, 3, 4, 100].
   Keys: n, mean, median.
   median is the middle value after sorting, not the mean.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: json_fields
   snapshot: code-stats

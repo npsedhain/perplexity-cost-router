@@ -6,6 +6,8 @@ prompt: |
   Use Heron's formula. The semi-perimeter is 12.
   Area = sqrt(12 * (12-7) * (12-8) * (12-9)).
   Reply with the area only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: calc-heron

@@ -6,6 +6,8 @@ prompt: |
   Rule: if a card has a vowel on one side, it has an even number on the other.
   Which cards must you turn over to test the rule?
   Reply with the labels separated by a comma, letter before number, and no other words.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: regex
   snapshot: reason-wason

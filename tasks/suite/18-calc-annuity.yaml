@@ -6,6 +6,8 @@ prompt: |
   The nominal annual interest rate is 6%, compounded monthly, so the monthly rate is 0.005.
   Use the standard annuity payment: principal * r * (1+r)^n / ((1+r)^n - 1).
   Reply with the monthly payment only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: calc-annuity

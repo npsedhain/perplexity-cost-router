@@ -7,6 +7,8 @@ prompt: |
   B: "C did it."
   C: "I did not do it."
   Who did it? Reply with A, B, or C only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: normalized_match
   snapshot: reason-guilty

@@ -6,6 +6,8 @@ prompt: |
 
   Of helium, nitrogen, oxygen, and argon, which has the lowest boiling point at 1 atmosphere?
   Reply with the element name only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: normalized_match
   snapshot: web-lowest-boiling

@@ -4,17 +4,22 @@
 usage_tier: 0
 budget_cap_usd: 25
 repeats: 1
-concurrency: 2
+# The 1-repeat calibration at concurrency 2 saw 107 HTTP 429s. One request
+# at a time stays inside the tier-0 limit more often. Override with --concurrency.
+concurrency: 1
+# Per-request timeout in seconds. Override with --timeout.
 timeout_s: 180
 # Extra attempts after the first request. 2 retries => 3 attempts max.
+# 429 waits at least the Retry-After header, then adds up to 1s of jitter.
 max_retries: 2
 retry_backoff_s: 1.0
 
 # Agent API: total output-token budget across the run.
-# Orchestrator chat completions: max_tokens. The quickstart uses 2048.
-# Reasoning tokens are included in completion_tokens on models that reason,
-# so the cap has to leave room for that plus the short graded answer.
-max_output_tokens: 2048
+# Orchestrator chat completions: max_tokens. Reasoning tokens count toward it.
+# 2048 cut off calc-compound on 4 of 6 calls (status length or incomplete)
+# before the number was written. 4096 leaves room for that reasoning. The
+# extra output tokens are cheap next to search input.
+max_output_tokens: 4096
 
 # Direct web_search gets one tool round plus an answer. Code Mode needs at
 # least two steps so the model can read program output and continue

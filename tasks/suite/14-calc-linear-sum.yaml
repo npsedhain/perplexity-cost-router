@@ -4,6 +4,8 @@ needs_search: false
 prompt: |
   Solve 2x + 3y = 16 and 4x - y = 10.
   Reply with the value of x + y only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: calc-linear-sum

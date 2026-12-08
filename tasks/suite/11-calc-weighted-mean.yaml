@@ -5,6 +5,8 @@ prompt: |
   Compute the weighted mean of the values [10, 20, 30] with weights [1, 1, 2].
   Weighted mean = sum(value_i * weight_i) / sum(weight_i).
   Reply with the number only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: python
   function: router.pilot_graders.grade_weighted_mean

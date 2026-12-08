@@ -5,6 +5,8 @@ prompt: |
   How many times do the hour and minute hands of a clock overlap in a 12-hour period?
   Count the overlap at the start and do not also count the same overlap at the end 12 hours later.
   Reply with the integer only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: reason-clock

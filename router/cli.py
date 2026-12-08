@@ -11,6 +11,7 @@ import typer
 from router.analyze import write_analysis
 from router.config import load_models, load_study, repo_root, resolve_under
 from router.policy import evaluate_policies
+from router.regrade import regrade_file
 from router.results import load_runs
 from router.runner import execute
 from router.tasks import load_gold, load_tasks
@@ -84,6 +85,17 @@ def run_cmd(
         concurrency=study.concurrency,
     )
     typer.echo(report)
+
+
+@app.command("regrade")
+def regrade_cmd(
+    results: Path | None = typer.Option(None, "--results"),
+) -> None:
+    """Re-apply current graders to raw answers in the runs log. No API calls."""
+
+    root, study, _catalog, tasks, gold = _bundle(None)
+    results_path = results or resolve_under(root, study.results_path)
+    typer.echo(regrade_file(results_path, tasks, gold))
 
 
 @app.command("analyze")

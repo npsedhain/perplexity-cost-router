@@ -5,6 +5,8 @@ prompt: |
   A principal of 2500 grows at 4.7% annual interest, compounded monthly, for 18 months.
   The monthly rate is 0.047/12. There are 18 compounding periods.
   Reply with the final amount only. Do not round intermediate steps.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: calc-compound

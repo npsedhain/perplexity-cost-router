@@ -7,6 +7,8 @@ prompt: |
   How many more sovereign states share a land border with Germany than with Portugal?
   Count land borders only. Do not count maritime-only neighbors.
   Reply with the integer only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: web-border-diff

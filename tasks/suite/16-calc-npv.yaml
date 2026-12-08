@@ -5,6 +5,8 @@ prompt: |
   A project pays -100 today, then 40 at the end of each of the next 3 years.
   The discount rate is 8% per year. What is the net present value?
   Reply with the number only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: calc-npv

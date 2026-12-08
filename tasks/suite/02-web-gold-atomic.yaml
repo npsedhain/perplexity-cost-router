@@ -5,6 +5,8 @@ prompt: |
   What is the atomic number of gold (element symbol Au)?
   If a web search tool is available, search before you answer.
   Reply with the integer only.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: web-gold-atomic

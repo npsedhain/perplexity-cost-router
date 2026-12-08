@@ -249,7 +249,8 @@ def test_budget_guard_stops_before_a_call_that_would_exceed_the_cap(tmp_path):
     assert "exceed" in report
 
 
-def test_retries_500_then_records_the_successful_attempt(tmp_path):
+def test_retries_500_then_records_the_successful_attempt(tmp_path, monkeypatch):
+    monkeypatch.setattr("router.client.random.uniform", lambda _low, _high: 0.0)
     calls = {"n": 0}
     sleeps: list[float] = []
 

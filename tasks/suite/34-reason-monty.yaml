@@ -6,6 +6,8 @@ prompt: |
   The host, who knows where the prize is, opens a different door with no prize.
   You switch to the remaining door. What is the probability you win?
   Reply with a decimal only, not a fraction.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: reason-monty

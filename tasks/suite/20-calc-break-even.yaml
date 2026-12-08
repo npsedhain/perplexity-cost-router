@@ -4,7 +4,10 @@ needs_search: false
 prompt: |
   Fixed cost is 1840. Selling price is 24.50 per unit. Variable cost is 11.80 per unit.
   Break-even units = fixed cost / (price - variable cost).
-  Reply with the number of units only.
+  Reply with the exact unrounded value, or with the whole number of units if you round up to a unit you must produce.
+  Both are accepted.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: numeric
   snapshot: calc-break-even

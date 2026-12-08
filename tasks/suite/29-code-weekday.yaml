@@ -5,7 +5,9 @@ prompt: |
   Return a single JSON object and nothing else.
   1 January 2024 was a Monday, and 2024 is a leap year.
   Keys: year, month, weekday, is_leap for the date 1 March 2024.
-  weekday is the English name. is_leap is a JSON boolean.
+  weekday is the English name. month may be a number or an English month name. is_leap is a JSON boolean.
+  End with a line exactly like:
+  Final answer: <value>
 grader:
   type: json_fields
   snapshot: code-weekday
