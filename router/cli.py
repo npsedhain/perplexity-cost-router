@@ -11,6 +11,7 @@ import typer
 from router.analyze import write_analysis
 from router.config import load_models, load_study, repo_root, resolve_under
 from router.policy import evaluate_policies
+from router.route import TaskView, leave_one_task_out, render_validation
 from router.regrade import regrade_file
 from router.results import load_runs
 from router.runner import execute
@@ -112,7 +113,12 @@ def analyze_cmd(
     rows = load_runs(results_path) if results_path.exists() else []
     if not rows:
         typer.echo(f"No runs in {results_path}. Writing an empty table.")
-    report = write_analysis(rows, analysis_dir=analysis_dir, charts_dir=charts_dir)
+    report = write_analysis(
+        rows,
+        analysis_dir=analysis_dir,
+        charts_dir=charts_dir,
+        min_pass_rate=study.router.min_pass_rate,
+    )
     typer.echo(report)
 
 
@@ -135,8 +141,30 @@ def evaluate_cmd(
         today=datetime.now(timezone.utc).date(),
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    rows = load_runs(results_path) if results_path.exists() else []
+    views = [
+        TaskView(task.id, task.category, task.needs_search, len(task.prompt))
+        for task in tasks
+    ]
+    validation = leave_one_task_out(views, rows, min_pass_rate=study.router.min_pass_rate)
+    report = report + "\n" + render_validation(validation)
     out_path.write_text(report, encoding="utf-8")
     typer.echo(report)
+
+
+@app.command("route")
+def route_cmd(
+    results: Path | None = typer.Option(None, "--results"),
+    min_pass_rate: float | None = typer.Option(None, "--min-pass-rate"),
+) -> None:
+    """Print the leave-one-task-out arm for each task. No API calls."""
+
+    root, study, _catalog, tasks, _gold = _bundle(None)
+    results_path = results or resolve_under(root, study.results_path)
+    rows = load_runs(results_path) if results_path.exists() else []
+    views = [TaskView(task.id, task.category, task.needs_search, len(task.prompt)) for task in tasks]
+    threshold = study.router.min_pass_rate if min_pass_rate is None else min_pass_rate
+    typer.echo(render_validation(leave_one_task_out(views, rows, min_pass_rate=threshold)))
 
 
 def _bundle(tasks_dir: Path | None):

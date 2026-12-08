@@ -80,6 +80,9 @@ router:
     - code-gradebook
     - reason-divisible
     - reason-monty
+  # Leave-one-task-out router keeps an arm only when its pass rate on the
+  # other tasks in the category is at least this high.
+  min_pass_rate: 0.9
   confidence:
     max_chars_short_answer: 200
     refusal_substrings:

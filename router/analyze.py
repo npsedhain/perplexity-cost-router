@@ -38,7 +38,7 @@ _DEFINITIONS = (
 )
 
 
-def write_analysis(rows: list[dict], *, analysis_dir: Path, charts_dir: Path) -> str:
+def write_analysis(rows: list[dict], *, analysis_dir: Path, charts_dir: Path, min_pass_rate: float = 0.9) -> str:
     analysis_dir.mkdir(parents=True, exist_ok=True)
     charts_dir.mkdir(parents=True, exist_ok=True)
     cells = collapse_attempts(rows)
@@ -66,6 +66,10 @@ def write_analysis(rows: list[dict], *, analysis_dir: Path, charts_dir: Path) ->
         recorded_cost_usd=sum(recorded) if recorded else None,
     )
     (analysis_dir / "cost_per_success.md").write_text(body, encoding="utf-8")
+    if rows:
+        from router.study_report import write_study_report
+
+        write_study_report(rows, analysis_dir=analysis_dir, charts_dir=charts_dir, min_pass_rate=min_pass_rate)
     return body
 
 
