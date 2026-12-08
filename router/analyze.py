@@ -38,7 +38,15 @@ _DEFINITIONS = (
 )
 
 
-def write_analysis(rows: list[dict], *, analysis_dir: Path, charts_dir: Path, min_pass_rate: float = 0.9) -> str:
+def write_analysis(
+    rows: list[dict],
+    *,
+    analysis_dir: Path,
+    charts_dir: Path,
+    min_pass_rate: float = 0.9,
+    task_views: list | None = None,
+    missing_lines: list[str] | None = None,
+) -> str:
     analysis_dir.mkdir(parents=True, exist_ok=True)
     charts_dir.mkdir(parents=True, exist_ok=True)
     cells = collapse_attempts(rows)
@@ -69,7 +77,14 @@ def write_analysis(rows: list[dict], *, analysis_dir: Path, charts_dir: Path, mi
     if rows:
         from router.study_report import write_study_report
 
-        write_study_report(rows, analysis_dir=analysis_dir, charts_dir=charts_dir, min_pass_rate=min_pass_rate)
+        write_study_report(
+            rows,
+            analysis_dir=analysis_dir,
+            charts_dir=charts_dir,
+            min_pass_rate=min_pass_rate,
+            task_views=task_views,
+            missing_lines=missing_lines,
+        )
     return body
 
 

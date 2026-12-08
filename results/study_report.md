@@ -51,10 +51,10 @@ Task-arm pairs with more than one repeat that agree on pass/fail: 228 of 259.
 
 ## Code Mode on web tasks
 
-| code_mode | trials | successes | pass_rate | mean_cost_usd | mean_searches |
-| --- | --- | --- | --- | --- | --- |
-| off | 119 | 119 | 1.0000 | 0.038983 | 3.0504 |
-| on | 118 | 111 | 0.9407 | 0.027870 | 4.4915 |
+| code_mode | trials | successes | pass_rate | mean_cost_usd | mean_searches | cost_per_success_usd |
+| --- | --- | --- | --- | --- | --- | --- |
+| off | 119 | 119 | 1.0000 | 0.038983 | 3.0504 | 0.038983 |
+| on | 118 | 111 | 0.9407 | 0.027870 | 4.4915 | 0.029628 |
 
 # Router leave-one-task-out
 
@@ -81,46 +81,72 @@ cost_per_success is total cost divided by successes. Blank when the cost is miss
 
 | task | category | prompt_length | arm | fallback | reason |
 | --- | --- | --- | --- | --- | --- |
-| calc-annuity | multi-step-calc | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
-| calc-bayes | multi-step-calc | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
-| calc-break-even | multi-step-calc | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
-| calc-compound | multi-step-calc | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| calc-divisible-xor | multi-step-calc | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
-| calc-heron | multi-step-calc | 0 | agent google/gemini-3.8-flash code_mode=off | false | pass_rate 0.926 cost_per_success 0.003249 |
-| calc-linear-sum | multi-step-calc | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
-| calc-npv | multi-step-calc | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
-| calc-population-sd | multi-step-calc | 0 | agent google/gemini-3.8-flash code_mode=off | false | pass_rate 0.926 cost_per_success 0.002945 |
-| calc-weighted-mean | multi-step-calc | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
-| code-bom | code-structured | 0 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002019 |
-| code-cipher | code-structured | 0 | orchestrator perplexity/glm-5.3-flash code_mode=off | false | pass_rate 0.963 cost_per_success 0.000000 |
-| code-gradebook | code-structured | 0 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.001899 |
-| code-invoice | code-structured | 0 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002048 |
-| code-line-total | code-structured | 0 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002031 |
-| code-meeting | code-structured | 0 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002047 |
-| code-passwords | code-structured | 0 | orchestrator perplexity/glm-5.3-flash code_mode=off | false | pass_rate 0.926 cost_per_success 0.000000 |
-| code-sets | code-structured | 0 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002040 |
-| code-stats | code-structured | 0 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002043 |
-| code-weekday | code-structured | 0 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002003 |
-| reason-affirm-consequent | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-age | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-clock | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-divisible | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-guilty | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-knight | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-look-and-say | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-monty | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-some-roses | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| reason-wason | no-search-reasoning | 0 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
-| web-atomic-sum | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012572 |
-| web-border-diff | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.013794 |
-| web-calling-code-sum | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012826 |
-| web-first-olympics-sum | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012883 |
-| web-gold-atomic | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.014176 |
-| web-highest-city | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.013388 |
-| web-iso-france | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.014016 |
-| web-iso-numeric-sum | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012671 |
-| web-lowest-boiling | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012804 |
-| web-world-cup-titles | web-lookup | 0 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.011970 |
+| calc-annuity | multi-step-calc | 309 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
+| calc-bayes | multi-step-calc | 260 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
+| calc-break-even | multi-step-calc | 330 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
+| calc-compound | multi-step-calc | 269 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| calc-divisible-xor | multi-step-calc | 174 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
+| calc-heron | multi-step-calc | 210 | agent google/gemini-3.8-flash code_mode=off | false | pass_rate 0.926 cost_per_success 0.003249 |
+| calc-linear-sum | multi-step-calc | 124 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
+| calc-npv | multi-step-calc | 220 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
+| calc-population-sd | multi-step-calc | 225 | agent google/gemini-3.8-flash code_mode=off | false | pass_rate 0.926 cost_per_success 0.002945 |
+| calc-weighted-mean | multi-step-calc | 214 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | true | no arm reached 0.90; fallback pass_rate 0.889 |
+| code-bom | code-structured | 279 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002019 |
+| code-cipher | code-structured | 283 | orchestrator perplexity/glm-5.3-flash code_mode=off | false | pass_rate 0.963 cost_per_success 0.000000 |
+| code-gradebook | code-structured | 368 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.001899 |
+| code-invoice | code-structured | 334 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002048 |
+| code-line-total | code-structured | 266 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002031 |
+| code-meeting | code-structured | 294 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002047 |
+| code-passwords | code-structured | 365 | orchestrator perplexity/glm-5.3-flash code_mode=off | false | pass_rate 0.926 cost_per_success 0.000000 |
+| code-sets | code-structured | 241 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002040 |
+| code-stats | code-structured | 211 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002043 |
+| code-weekday | code-structured | 319 | agent perplexity/glm-5.3 code_mode=off | false | pass_rate 1.000 cost_per_success 0.002003 |
+| reason-affirm-consequent | no-search-reasoning | 173 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-age | no-search-reasoning | 190 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-clock | no-search-reasoning | 262 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-divisible | no-search-reasoning | 211 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-guilty | no-search-reasoning | 255 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-knight | no-search-reasoning | 173 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-look-and-say | no-search-reasoning | 233 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-monty | no-search-reasoning | 311 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-some-roses | no-search-reasoning | 174 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| reason-wason | no-search-reasoning | 358 | orchestrator perplexity/deepseek-v4.1-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.000000 |
+| web-atomic-sum | web-lookup | 377 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012572 |
+| web-border-diff | web-lookup | 421 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.013794 |
+| web-calling-code-sum | web-lookup | 433 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012826 |
+| web-first-olympics-sum | web-lookup | 455 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012883 |
+| web-gold-atomic | web-lookup | 197 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.014176 |
+| web-highest-city | web-lookup | 391 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.013388 |
+| web-iso-france | web-lookup | 219 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.014016 |
+| web-iso-numeric-sum | web-lookup | 353 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012671 |
+| web-lowest-boiling | web-lookup | 371 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.012804 |
+| web-world-cup-titles | web-lookup | 482 | agent perplexity/glm-5.3-flash code_mode=off | false | pass_rate 1.000 cost_per_success 0.011970 |
+
+## Coverage
+
+Attempts: 794
+Latest cells: 777
+Recorded spend USD: 9.46276
+Max repeat: 3
+Compared pairs: 259
+Disagree pairs: 31
+Disagree tasks: 18
+Tasks: 40
+All-pass tasks: 22
+Empty answers: 31
+Empty at 4096: 23
+Empty at 2048: 5
+Empty other: 3
+Grade v1 rows: 747
+Calc decisions: 10
+Calc fallbacks: 7
+Missing cells:
+- web-world-cup-titles | agent | xai/grok-4.7 | code_mode=off | repeat=3 | no row
+- web-world-cup-titles | agent | xai/grok-4.7 | code_mode=on | repeat=2 | no row
+- web-world-cup-titles | agent | xai/grok-4.7 | code_mode=on | repeat=3 | no row
+Error cells:
+- calc-compound | agent | xai/grok-4.7 | code_mode=off | repeat=2 | timeout: ReadTimeout
+- calc-compound | agent | xai/grok-4.7 | code_mode=off | repeat=3 | timeout: ReadTimeout
 
 ## Charts
 

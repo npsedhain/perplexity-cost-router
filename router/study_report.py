@@ -30,8 +30,20 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float | No
     return (max(0.0, center - margin), min(1.0, center + margin))
 
 
-def write_study_report(rows: list[dict], *, analysis_dir: Path, charts_dir: Path, min_pass_rate: float = 0.9) -> str:
-    """Write the study tables and charts. Returns markdown. Empty input writes headers only."""
+def write_study_report(
+    rows: list[dict],
+    *,
+    analysis_dir: Path,
+    charts_dir: Path,
+    min_pass_rate: float = 0.9,
+    task_views: list | None = None,
+    missing_lines: list[str] | None = None,
+) -> str:
+    """Write the study tables and charts. Returns markdown. Empty input writes headers only.
+
+    ``task_views`` supplies prompt length. Rows do not store the prompt, so
+    building views from the log alone leaves that column at 0.
+    """
 
     analysis_dir.mkdir(parents=True, exist_ok=True)
     charts_dir.mkdir(parents=True, exist_ok=True)
@@ -40,7 +52,8 @@ def write_study_report(rows: list[dict], *, analysis_dir: Path, charts_dir: Path
     overall = _arm_table(cells)
     code_mode = _code_mode_table(cells)
     stability = _stability_table(cells)
-    validation = leave_one_task_out(views_from_rows(rows), rows, min_pass_rate=min_pass_rate)
+    views = task_views if task_views is not None else views_from_rows(rows)
+    validation = leave_one_task_out(views, rows, min_pass_rate=min_pass_rate)
     by_cat.to_csv(analysis_dir / "pass_rate_by_arm_category.csv", index=False)
     overall.to_csv(analysis_dir / "cost_per_success_by_arm.csv", index=False)
     code_mode.to_csv(analysis_dir / "code_mode_web.csv", index=False)
@@ -51,7 +64,17 @@ def write_study_report(rows: list[dict], *, analysis_dir: Path, charts_dir: Path
             charts.append("results/charts/cost_vs_pass_rate.png")
         if _router_chart(validation, charts_dir / "router_vs_arms.png"):
             charts.append("results/charts/router_vs_arms.png")
-    body = _markdown(by_cat, overall, code_mode, stability, validation, charts, n_cells=len(cells))
+    coverage = _coverage_block(rows, cells, stability, validation, missing_lines or [])
+    body = _markdown(
+        by_cat,
+        overall,
+        code_mode,
+        stability,
+        validation,
+        charts,
+        n_cells=len(cells),
+        coverage=coverage,
+    )
     (analysis_dir / "study_report.md").write_text(body, encoding="utf-8")
     return body
 
@@ -167,7 +190,15 @@ def _pareto_mask(table: pd.DataFrame) -> list[bool]:
 
 
 def _code_mode_table(cells: list[dict]) -> pd.DataFrame:
-    columns = ["code_mode", "trials", "successes", "pass_rate", "mean_cost_usd", "mean_searches"]
+    columns = [
+        "code_mode",
+        "trials",
+        "successes",
+        "pass_rate",
+        "mean_cost_usd",
+        "mean_searches",
+        "cost_per_success_usd",
+    ]
     web = [
         cell
         for cell in cells
@@ -183,6 +214,8 @@ def _code_mode_table(cells: list[dict]) -> pd.DataFrame:
         successes = sum(1 for cell in group if cell.get("passed") is True)
         costs = [float(cell["cost_usd"]) for cell in group if cell.get("cost_usd") is not None]
         searches = [_searches(cell) for cell in group]
+        total = sum(costs) if costs else None
+        unpriced = len(costs) != len(group)
         rows.append(
             {
                 "code_mode": "on" if mode else "off",
@@ -191,6 +224,7 @@ def _code_mode_table(cells: list[dict]) -> pd.DataFrame:
                 "pass_rate": successes / len(group),
                 "mean_cost_usd": sum(costs) / len(costs) if costs else None,
                 "mean_searches": sum(searches) / len(searches) if searches else None,
+                "cost_per_success_usd": (total / successes) if successes and total is not None and not unpriced else None,
             }
         )
     return pd.DataFrame(rows, columns=columns)
@@ -275,7 +309,64 @@ def _router_chart(validation, path: Path) -> bool:
     return True
 
 
-def _markdown(by_cat, overall, code_mode, stability, validation, charts, *, n_cells: int) -> str:
+def _coverage_block(rows: list[dict], cells: list[dict], stability: pd.DataFrame, validation, missing_lines: list[str]) -> str:
+    """Key-value block the README rewriter reads. Every count comes from the rows just written."""
+
+    multi = stability.dropna(subset=["stable"]) if not stability.empty and "stable" in stability.columns else stability
+    disagree = multi[multi["stable"] == False] if not multi.empty and "stable" in multi.columns else multi  # noqa: E712
+    empty = [cell for cell in cells if _blank_answer(cell)]
+    at_4096 = [cell for cell in empty if cell.get("output_tokens") == 4096]
+    at_2048 = [cell for cell in empty if cell.get("output_tokens") == 2048]
+    tasks = {cell["task"] for cell in cells}
+    by_task: dict[str, list[dict]] = {}
+    for cell in cells:
+        by_task.setdefault(cell["task"], []).append(cell)
+    all_pass = sum(1 for group in by_task.values() if group and all(cell.get("passed") is True for cell in group))
+    calc = [decision for decision in validation.decisions if decision.category == "multi-step-calc"]
+    calc_fallbacks = sum(1 for decision in calc if decision.fallback)
+    errors = []
+    for cell in sorted(cells, key=lambda item: (item["task"], item["model"], bool(item["code_mode"]), int(item["repeat"]))):
+        if cell.get("error"):
+            mode = "on" if cell.get("code_mode") else "off"
+            errors.append(
+                f"{cell['task']} | {cell['endpoint']} | {cell['model']} | code_mode={mode} | repeat={cell['repeat']} | {cell['error']}"
+            )
+    repeats = [int(row["repeat"]) for row in rows if row.get("repeat") is not None]
+    spend = sum(float(row["cost_usd"]) for row in rows if row.get("cost_usd") is not None)
+    lines = [
+        "## Coverage",
+        "",
+        f"Attempts: {len(rows)}",
+        f"Latest cells: {len(cells)}",
+        f"Recorded spend USD: {spend:.5f}",
+        f"Max repeat: {max(repeats) if repeats else 0}",
+        f"Compared pairs: {0 if multi.empty else int(len(multi))}",
+        f"Disagree pairs: {0 if disagree.empty else int(len(disagree))}",
+        f"Disagree tasks: {0 if disagree.empty else int(disagree['task'].nunique())}",
+        f"Tasks: {len(tasks)}",
+        f"All-pass tasks: {all_pass}",
+        f"Empty answers: {len(empty)}",
+        f"Empty at 4096: {len(at_4096)}",
+        f"Empty at 2048: {len(at_2048)}",
+        f"Empty other: {len(empty) - len(at_4096) - len(at_2048)}",
+        f"Grade v1 rows: {sum(1 for row in rows if row.get('grade_v1'))}",
+        f"Calc decisions: {len(calc)}",
+        f"Calc fallbacks: {calc_fallbacks}",
+        "Missing cells:",
+    ]
+    lines.extend(f"- {line}" for line in missing_lines)
+    lines.append("Error cells:")
+    lines.extend(f"- {line}" for line in errors)
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _blank_answer(cell: dict) -> bool:
+    answer = cell.get("raw_answer")
+    return answer is None or str(answer).strip() == ""
+
+
+def _markdown(by_cat, overall, code_mode, stability, validation, charts, *, n_cells: int, coverage: str = "") -> str:
     from router.route import render_validation
 
     multi = stability.dropna(subset=["stable"]) if not stability.empty and "stable" in stability.columns else stability
@@ -300,6 +391,7 @@ def _markdown(by_cat, overall, code_mode, stability, validation, charts, *, n_ce
         _pipe(code_mode),
         "",
         render_validation(validation),
+        coverage,
     ]
     if charts:
         lines.append("## Charts")

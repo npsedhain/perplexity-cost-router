@@ -10,10 +10,12 @@ import typer
 
 from router.analyze import write_analysis
 from router.config import load_models, load_study, repo_root, resolve_under
+from router.grid import build_grid
 from router.policy import evaluate_policies
+from router.readme_report import rewrite_readme_file
 from router.route import TaskView, leave_one_task_out, render_validation
 from router.regrade import regrade_file
-from router.results import load_runs
+from router.results import latest_by_key, load_runs
 from router.runner import execute
 from router.tasks import load_gold, load_tasks
 
@@ -106,18 +108,21 @@ def analyze_cmd(
 ) -> None:
     """Write cost-per-success CSV, Markdown, and charts from the runs file."""
 
-    root, study, _catalog, _tasks, _gold = _bundle(None)
+    root, study, catalog, tasks, _gold = _bundle(None)
     results_path = results or resolve_under(root, study.results_path)
     analysis_dir = out_dir or resolve_under(root, study.analysis_dir)
     charts_dir = resolve_under(root, study.charts_dir)
     rows = load_runs(results_path) if results_path.exists() else []
     if not rows:
         typer.echo(f"No runs in {results_path}. Writing an empty table.")
+    views = [TaskView(task.id, task.category, task.needs_search, len(task.prompt)) for task in tasks]
     report = write_analysis(
         rows,
         analysis_dir=analysis_dir,
         charts_dir=charts_dir,
         min_pass_rate=study.router.min_pass_rate,
+        task_views=views,
+        missing_lines=_missing_lines(tasks, catalog, study, rows),
     )
     typer.echo(report)
 
@@ -165,6 +170,49 @@ def route_cmd(
     views = [TaskView(task.id, task.category, task.needs_search, len(task.prompt)) for task in tasks]
     threshold = study.router.min_pass_rate if min_pass_rate is None else min_pass_rate
     typer.echo(render_validation(leave_one_task_out(views, rows, min_pass_rate=threshold)))
+
+
+@app.command("report")
+def report_cmd(
+    readme: Path | None = typer.Option(None, "--readme", help="README to rewrite. Defaults to README.md."),
+    analysis_dir: Path | None = typer.Option(None, "--analysis", help="Directory with study_report.md and cost_per_success.md."),
+) -> None:
+    """Rewrite the README results section from the generated markdown. No API calls."""
+
+    root, study, _catalog, _tasks, _gold = _bundle(None)
+    directory = analysis_dir or resolve_under(root, study.analysis_dir)
+    readme_path = readme or (root / "README.md")
+    headline = rewrite_readme_file(
+        readme_path,
+        directory / "study_report.md",
+        directory / "cost_per_success.md",
+    )
+    typer.echo(headline)
+
+
+def _missing_lines(tasks, catalog, study, rows: list[dict]) -> list[str]:
+    """Grid cells with no row, using the highest repeat already in the log."""
+
+    if not rows:
+        return []
+    repeats = max(int(row["repeat"]) for row in rows)
+    grid = build_grid(
+        tasks,
+        catalog,
+        study,
+        repeats=repeats,
+        endpoint="all",
+        today=datetime.now(timezone.utc).date(),
+    )
+    have = set(latest_by_key(rows))
+    lines = []
+    for cell in grid:
+        if cell.key not in have:
+            mode = "on" if cell.code_mode else "off"
+            lines.append(
+                f"{cell.task_id} | {cell.endpoint} | {cell.model} | code_mode={mode} | repeat={cell.repeat} | no row"
+            )
+    return sorted(lines)
 
 
 def _bundle(tasks_dir: Path | None):
