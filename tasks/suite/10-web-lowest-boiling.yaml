@@ -1,0 +1,14 @@
+id: web-lowest-boiling
+category: web-lookup
+needs_search: true
+prompt: |
+  If a web search tool is available, look up each item in its own search before you combine them. If you can call search from code, do one search per item and combine the values in the program.
+
+  Of helium, nitrogen, oxygen, and argon, which has the lowest boiling point at 1 atmosphere?
+  Reply with the element name only.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: normalized_match
+  snapshot: web-lowest-boiling
+search_calls: 4

@@ -1,0 +1,14 @@
+id: reason-guilty
+category: no-search-reasoning
+needs_search: false
+prompt: |
+  Exactly one of A, B, and C did it. Exactly one of these three statements is false, and the other two are true.
+  A: "B did it."
+  B: "C did it."
+  C: "I did not do it."
+  Who did it? Reply with A, B, or C only.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: normalized_match
+  snapshot: reason-guilty

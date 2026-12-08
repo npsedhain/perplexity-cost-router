@@ -1,0 +1,14 @@
+id: web-highest-city
+category: web-lookup
+needs_search: true
+prompt: |
+  If a web search tool is available, look up each item in its own search before you combine them. If you can call search from code, do one search per item and combine the values in the program.
+
+  Of the cities La Paz, Quito, Kathmandu, Addis Ababa, and Thimphu, which has the highest elevation above sea level?
+  Reply with the city name only.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: normalized_match
+  snapshot: web-highest-city
+search_calls: 5

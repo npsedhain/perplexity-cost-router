@@ -1,0 +1,13 @@
+id: code-cipher
+category: code-structured
+needs_search: false
+prompt: |
+  Return a single JSON object and nothing else.
+  Rotate each letter of "zebra" forward by 1 in the alphabet, with z wrapping to a.
+  Keys: word, position_sum.
+  position_sum adds alphabet positions of the rotated word, with a=1 and z=26.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: json_fields
+  snapshot: code-cipher

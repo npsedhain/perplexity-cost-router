@@ -1,0 +1,11 @@
+id: code-line-total
+category: code-structured
+needs_search: false
+prompt: |
+  Return a single JSON object and nothing else.
+  Keys: sku (string), qty (number), unit_price (number), line_total (number).
+  The item is sku PEN-1, quantity 3, unit price 4.50.
+  line_total must equal qty * unit_price.
+grader:
+  type: json_fields
+  snapshot: code-line-total

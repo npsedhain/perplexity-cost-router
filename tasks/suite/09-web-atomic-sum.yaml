@@ -1,0 +1,14 @@
+id: web-atomic-sum
+category: web-lookup
+needs_search: true
+prompt: |
+  If a web search tool is available, look up each item in its own search before you combine them. If you can call search from code, do one search per item and combine the values in the program.
+
+  Sum the atomic numbers of ruthenium (Ru), rhodium (Rh), palladium (Pd), silver (Ag), and cadmium (Cd).
+  Reply with the integer only.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: numeric
+  snapshot: web-atomic-sum
+search_calls: 5

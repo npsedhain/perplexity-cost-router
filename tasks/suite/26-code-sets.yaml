@@ -1,0 +1,12 @@
+id: code-sets
+category: code-structured
+needs_search: false
+prompt: |
+  Return a single JSON object and nothing else.
+  A = {1, 2, 3, 4} and B = {3, 4, 5, 6}.
+  Keys: union, intersection, only_a. Each value is the size of that set. only_a is the size of A minus B.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: json_fields
+  snapshot: code-sets

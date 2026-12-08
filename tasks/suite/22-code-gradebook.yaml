@@ -1,0 +1,13 @@
+id: code-gradebook
+category: code-structured
+needs_search: false
+prompt: |
+  Return a single JSON object and nothing else, with keys earned, possible, pct, and best.
+  Scores: amy 18/20, ben 15/25, cy 22/25, dee 9/20.
+  earned is the sum of points scored. possible is the sum of points available.
+  pct is earned/possible. best is the student with the highest percentage, not the highest raw score.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: json_fields
+  snapshot: code-gradebook

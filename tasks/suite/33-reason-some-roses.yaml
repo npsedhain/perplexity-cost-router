@@ -1,0 +1,12 @@
+id: reason-some-roses
+category: no-search-reasoning
+needs_search: false
+prompt: |
+  All roses are flowers. Some flowers fade quickly.
+  Does it follow that some roses fade quickly?
+  Reply with yes or no only.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: regex
+  snapshot: reason-some-roses

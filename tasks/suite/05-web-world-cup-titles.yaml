@@ -1,0 +1,14 @@
+id: web-world-cup-titles
+category: web-lookup
+needs_search: true
+prompt: |
+  If a web search tool is available, look up each item in its own search before you combine them. If you can call search from code, do one search per item and combine the values in the program.
+
+  Using men's FIFA World Cup titles as of 1 January 2023, after the 2022 tournament and before any later competition, what is the combined number of titles won by Brazil, Germany, Italy, Argentina, and France?
+  Reply with the integer only.
+  End with a line exactly like:
+  Final answer: <value>
+grader:
+  type: numeric
+  snapshot: web-world-cup-titles
+search_calls: 5
