@@ -1,18 +1,31 @@
 # perplexity-cost-router
 
-What does a successful task cost on Perplexity's APIs, and can a router cut cost per success?
+Independent research on what a successful task costs on Perplexity's APIs, and whether routing lowers that cost.
 
-This is the experiment harness for that study. It runs a grid of tasks across Tier 0 models on the [Agent API](https://docs.perplexity.ai/docs/agent-api/quickstart) and the [Orchestrator API](https://docs.perplexity.ai/docs/orchestrator/quickstart), grades each answer against a frozen snapshot, and records the cost the API reports. A router stub then replays those logs.
+## Question
 
-The committed `results/runs.jsonl` is the 34-row pilot (5 easy tasks, all passed). The 40-task suite has not been run. Do not treat the pilot pass rate as a finding about the full suite.
+What does a successful task cost on Perplexity's [Agent API](https://docs.perplexity.ai/docs/agent-api/quickstart) and [Orchestrator API](https://docs.perplexity.ai/docs/orchestrator/quickstart), and can a router cut cost per success?
 
-## Budget
+## Method
 
-The whole study is capped at **$25** of Perplexity credits and uses **Tier 0 models only**. The default `--max-spend-usd` is that cap (`budget_cap_usd` in `config/study.yaml`). The runner adds each cell's observed cost, including any cost a failed retry actually returned, and will not start a call whose reservation would cross the cap. The reservation is the mean cost already logged for that endpoint, model, code mode, and search flag. Until a row like that exists, the reservation is the planning estimate in `config/study.yaml`.
+The harness runs a grid of tasks across Tier 0 models, grades each answer against a frozen snapshot, and records the cost the API reports. A router stub then replays those logs. The study uses Tier 0 models only. This study's budget cap is **$25** of Perplexity credits (`budget_cap_usd` in `config/study.yaml`). The default `--max-spend-usd` is that cap. The runner adds each cell's observed cost, including any cost a failed retry actually returned, and will not start a call whose reservation would cross the cap. The reservation is the mean cost already logged for that endpoint, model, code mode, and search flag. Until a row like that exists, the reservation is the planning estimate in `config/study.yaml`.
 
-You can pass a smaller cap, for example `--max-spend-usd 1`, to smoke-test a few cells before the rest of the pilot. Do not raise the cap for this portfolio study.
+You can pass a smaller cap, for example `--max-spend-usd 1`, to smoke-test a few cells before the rest of the grid. Do not raise the cap above this study's budget cap.
 
 Model ids and rates live in `config/models.yaml`, not in code. The account this study is written for is usage tier 0.
+
+## Findings
+
+The committed pilot log, `results/runs.jsonl`, has 34 cells on 5 tasks. Every cell passed, so those tasks do not separate the models. Recorded spend was $0.25185. Search inputs on that run were 4,125–20,293 tokens, several times a 2,000-token planning guess, which is why the current planner uses the pilot medians. Pass rates for the 40-task suite are whatever `results/` currently records. This README does not restate them.
+
+## Limitations
+
+- The pilot tasks were too easy to compare models. The larger suite is built so a small model can miss some items. That is a design aim, not a measured pass rate, until the log says otherwise.
+- The account is usage tier 0, so the model list is the Tier 0 set in `config/models.yaml`.
+- Spending stays inside this study's $25 budget cap.
+- Search planning multiplies the median tokens from one observed search by `search_calls`. The pilot never issued more than one search per run, so that scale is an extrapolation.
+- Orchestrator chat completions are not documented to return `usage.cost`. Those rows are priced from published token rates when the field is absent.
+- Gold answers are frozen snapshots. A fact that changes over time is included only when the prompt pins an as-of date.
 
 ## Setup
 
@@ -58,7 +71,7 @@ A run appends one JSON object per attempt to `results/runs.jsonl`. Re-running sk
 
 ## Results
 
-Nothing has been run in this commit. After a real run:
+Outputs of a run:
 
 | Path | What it is |
 | --- | --- |
@@ -123,7 +136,7 @@ These are called out in the code as well.
 - Token totals include cache reads and writes. Fresh tokens are total minus cached minus cache-write. If that goes negative, every input token is billed at the input rate and the cache terms are not added again.
 - Cache writes for these Tier 0 models are billed at the input rate in the fallback. grok-4.7's published cache-write rate equals its input rate. Models with no cache-write column bill writes at the input rate.
 - grok-4.7's higher band applies per model call at 200k input tokens or more. The response reports aggregate `input_tokens`. The fallback uses the high band only when that aggregate crosses 200k, which can mis-classify a multi-call run. Planning estimates use the lower band. A five-lookup task is 5 × 14,015 input tokens, which is still under 200,000.
-- The planning estimate assumes one standard `web_search` call in direct mode and four in Code Mode, at $0.0025 each (the default `search_type` of `web` when no effort level is set). Real calls will differ. The $0.0025 figure is the published tool fee, not a measured average.
+- The planning estimate uses $0.0025 per standard `web_search` call (the default `search_type` of `web` when no effort level is set) and the same call count for Code Mode as for direct search. The pilot logged one search either way. A task with `search_calls` set multiplies that fee and the per-call input. Real calls can differ. The $0.0025 figure is the published tool fee, not a measured average.
 - HTTP errors are not documented to include `usage`. A timeout can be billed without a `total_cost` for the guard to add. The guard only sums costs it actually sees.
 - `perplexity/glm-5.3-flash` is $0.15 / $0.50 per million tokens on the Agent API. The $0 price through 2026-12-15 is Orchestrator-only, and it also covers `perplexity/deepseek-v4.1-flash`. The docs read for this harness do not publish deepseek's post-promo rate. After 2026-12-15 the dry-run warns and the router stops preferring that arm. Update `config/models.yaml` before spending past that date.
 - `google/gemini-3.8-flash` rates in config are the prices published through 2026-12-31. No later rate was copied in.

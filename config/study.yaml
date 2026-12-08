@@ -1,4 +1,4 @@
-# Pilot study settings. The portfolio cap is $25 of Perplexity credits.
+# Study settings. This study's budget cap is $25 of Perplexity credits.
 # --max-spend-usd overrides budget_cap_usd for a single invocation.
 
 usage_tier: 0
