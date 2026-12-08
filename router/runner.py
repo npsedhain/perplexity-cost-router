@@ -154,7 +154,6 @@ def execute(
             http=client_http,
             sleep=sleeper,
         )
-        wait_s = study.timeout_s * (study.max_retries + 1)
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = [
                 pool.submit(
@@ -162,7 +161,6 @@ def execute(
                     cell,
                     api=api,
                     guard=guard,
-                    wait_s=wait_s,
                     task=tasks_by_id[cell.task_id],
                     gold=gold[tasks_by_id[cell.task_id].grader.snapshot],
                     catalog=catalog,
@@ -171,6 +169,7 @@ def execute(
                     today=today,
                     tracer=tracer,
                     observed=observed,
+                    deadline_s=_cell_deadline_s(study),
                 )
                 for cell in pending
             ]
@@ -183,10 +182,10 @@ def execute(
                     errors += 1
                 else:
                     blocked += 1
-        tracer.flush()
+        tracer.flush(timeout_s=10)
     finally:
         if owns_http:
-            client_http.close()
+            _close_client(client_http, timeout_s=5)
 
     lines = [
         f"started={started} errors={errors} blocked={blocked} skipped_existing={len(cells) - len(pending)}",
@@ -208,7 +207,6 @@ def _run_cell(
     *,
     api: PerplexityClient,
     guard: BudgetGuard,
-    wait_s: float,
     task: Task,
     gold: dict,
     catalog: ModelCatalog,
@@ -217,7 +215,9 @@ def _run_cell(
     today: date,
     tracer: Tracer,
     observed: ObservedCosts,
+    deadline_s: float,
 ) -> str:
+    deadline = time.monotonic() + deadline_s
     reservation = reservation_usd(
         observed,
         endpoint=cell.endpoint,
@@ -226,7 +226,7 @@ def _run_cell(
         needs_search=cell.needs_search,
         config_estimate=cell.estimate_usd,
     )
-    outcome = guard.reserve(reservation, wait_s)
+    outcome = guard.reserve(reservation, max(0.0, deadline - time.monotonic()))
     if outcome is Reserve.STOPPED:
         _log(f"blocked {cell.task_id} {cell.endpoint} {cell.model} code_mode={_on(cell)} repeat={cell.repeat}")
         return "blocked"
@@ -244,6 +244,7 @@ def _run_cell(
             study=study,
             today=today,
             tracer=tracer,
+            deadline=deadline,
         )
         actual = record.cost_usd
         observed.add(cell.endpoint, cell.model, cell.code_mode, cell.needs_search, actual)
@@ -278,6 +279,29 @@ def _run_cell(
         guard.reconcile(reservation, actual)
 
 
+def _cell_deadline_s(study: StudyConfig) -> float:
+    """Wall-clock budget for one cell, including every attempt and the gaps between them.
+
+    httpx's timeout resets whenever a socket makes progress, so it is not a
+    deadline. This is. ``cell_deadline_s`` overrides the formula in tests.
+    """
+
+    if study.cell_deadline_s is not None:
+        return study.cell_deadline_s
+    attempts = study.max_retries + 1
+    gaps = max(attempts - 1, 0)
+    # Client caps a gap at 60s of Retry-After or backoff, plus 1s of jitter.
+    return study.timeout_s * attempts + 61.0 * gaps
+
+
+def _close_client(client: httpx.Client, timeout_s: float) -> None:
+    """Don't let pool shutdown wait on a request thread we already abandoned."""
+
+    thread = threading.Thread(target=client.close, name="http-close", daemon=True)
+    thread.start()
+    thread.join(timeout_s)
+
+
 def _call_and_grade(
     cell: Cell,
     *,
@@ -288,6 +312,7 @@ def _call_and_grade(
     study: StudyConfig,
     today: date,
     tracer: Tracer,
+    deadline: float,
 ) -> RunRecord:
     model = catalog.get(cell.endpoint, cell.model)
     if cell.endpoint == "agent":
@@ -306,7 +331,7 @@ def _call_and_grade(
         url = ORCHESTRATOR_URL
     # The HTTP call is outside the tracing span on purpose: a tracing failure
     # must not retry a request that may already have been billed.
-    result = api.post_json(url, body)
+    result = api.post_json(url, body, deadline=deadline)
     record = _to_record(cell, result=result, task=task, gold=gold, model=model, study=study, today=today)
     _trace(tracer, cell, record)
     return record

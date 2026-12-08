@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import inspect
 import os
+import threading
 from contextlib import contextmanager
 from typing import Any, Iterator
 
@@ -92,12 +93,25 @@ class Tracer:
             return
         yield _Span()
 
-    def flush(self) -> None:
-        if self._client is None:
+    def flush(self, timeout_s: float = 10.0) -> None:
+        """Flush in a daemon thread. A stuck collector must not hold the run."""
+
+        if self._client is None or not self.enabled:
             return
-        flush = getattr(self._client, "flush", None)
-        if callable(flush):
-            flush()
+
+        def _run() -> None:
+            try:
+                flush = getattr(self._client, "flush", None)
+                if callable(flush):
+                    flush()
+            except Exception:
+                return
+
+        thread = threading.Thread(target=_run, name="langfuse-flush", daemon=True)
+        thread.start()
+        thread.join(timeout_s)
+        if thread.is_alive():
+            self.disabled_reason = "langfuse flush timed out"
 
 
 def _construct(cls: type, host: str, public_key: str, secret_key: str) -> Any:

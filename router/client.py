@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import random
+import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -41,35 +42,47 @@ class PerplexityClient:
         self._http = http
         self._sleep = sleep
 
-    def post_json(self, url: str, body: dict[str, Any]) -> ApiCallResult:
+    def post_json(self, url: str, body: dict[str, Any], deadline: float | None = None) -> ApiCallResult:
+        """POST one cell. ``deadline`` is a ``time.monotonic`` instant for the whole cell.
+
+        The httpx client timeout is an idle limit between socket operations. A
+        body that trickles, or a transport that never returns, does not hit it.
+        Each attempt therefore runs on a daemon thread and is abandoned when
+        the deadline passes. Backoff sleeps are cut to the time remaining.
+        """
+
         last_error = "request was not sent"
         retries: list[dict[str, Any]] = []
         attempts = self._max_retries + 1
         for attempt in range(1, attempts + 1):
+            left = _remaining(deadline)
+            if left is not None and left <= 0:
+                return ApiCallResult(False, None, None, "cell deadline exceeded", 0.0, attempt, retries)
             started = time.perf_counter()
-            try:
-                response = self._http.post(url, headers=self._headers(), json=body)
-            except httpx.TimeoutException as exc:
-                last_error = f"timeout: {exc.__class__.__name__}"
-                if attempt < attempts:
+            outcome = self._post_bounded(url, body, left)
+            if outcome is None:
+                last_error = "cell deadline exceeded"
+                retries.append(_retry(attempt, None, last_error, None))
+                return ApiCallResult(False, None, None, last_error, _ms(started), attempt, retries)
+            if isinstance(outcome, BaseException):
+                if isinstance(outcome, httpx.TimeoutException):
+                    last_error = f"timeout: {outcome.__class__.__name__}"
+                elif isinstance(outcome, httpx.TransportError):
+                    last_error = f"transport: {outcome.__class__.__name__}"
+                else:
+                    last_error = f"{outcome.__class__.__name__}: {outcome}"
+                if attempt < attempts and _sleep_within(self, attempt, None, deadline):
                     retries.append(_retry(attempt, None, last_error, None))
-                    self._sleep(self._delay(attempt, None))
                     continue
                 return ApiCallResult(False, None, None, last_error, _ms(started), attempt, retries)
-            except httpx.TransportError as exc:
-                last_error = f"transport: {exc.__class__.__name__}"
-                if attempt < attempts:
-                    retries.append(_retry(attempt, None, last_error, None))
-                    self._sleep(self._delay(attempt, None))
-                    continue
-                return ApiCallResult(False, None, None, last_error, _ms(started), attempt, retries)
-
+            response = outcome
             payload = _json_object(response)
             latency_ms = _ms(started)
             if response.status_code in RETRY_STATUSES and attempt < attempts:
                 last_error = _http_error(response.status_code, payload, response.text)
                 retries.append(_retry(attempt, response.status_code, last_error, payload))
-                self._sleep(self._delay(attempt, response))
+                if not _sleep_within(self, attempt, response, deadline):
+                    return ApiCallResult(False, response.status_code, payload, "cell deadline exceeded", latency_ms, attempt, retries)
                 continue
             if response.status_code >= 400:
                 return ApiCallResult(
@@ -94,6 +107,24 @@ class PerplexityClient:
             return ApiCallResult(True, response.status_code, payload, None, latency_ms, attempt, retries)
         return ApiCallResult(False, None, None, last_error, 0.0, attempts, retries)
 
+    def _post_bounded(self, url: str, body: dict[str, Any], timeout_s: float | None) -> httpx.Response | BaseException | None:
+        """Return the response, an exception, or None if the deadline elapsed."""
+
+        box: dict[str, httpx.Response | BaseException] = {}
+
+        def run() -> None:
+            try:
+                box["value"] = self._http.post(url, headers=self._headers(), json=body)
+            except BaseException as exc:  # noqa: BLE001 — the caller records it and moves on
+                box["value"] = exc
+
+        thread = threading.Thread(target=run, name="perplexity-post", daemon=True)
+        thread.start()
+        thread.join(timeout_s)
+        if thread.is_alive():
+            return None
+        return box.get("value")
+
     def _headers(self) -> dict[str, str]:
         return {
             "Authorization": f"Bearer {self._api_key}",
@@ -117,6 +148,26 @@ class PerplexityClient:
                 pass
         jitter = random.uniform(0.0, 1.0)
         return min(base + jitter, 60.0)
+
+
+def _remaining(deadline: float | None) -> float | None:
+    if deadline is None:
+        return None
+    return deadline - time.monotonic()
+
+
+def _sleep_within(client: PerplexityClient, attempt: int, response: httpx.Response | None, deadline: float | None) -> bool:
+    """Sleep for backoff, but not past ``deadline``. False means the cell is out of time."""
+
+    delay = client._delay(attempt, response)
+    left = _remaining(deadline)
+    if left is not None:
+        if left <= 0:
+            return False
+        delay = min(delay, left)
+    if delay > 0:
+        client._sleep(delay)
+    return _remaining(deadline) is None or _remaining(deadline) > 0
 
 
 def _ms(started: float) -> float:

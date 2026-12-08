@@ -104,6 +104,7 @@ class RouterConfig(BaseModel):
 
     holdout_task_ids: list[str]
     confidence: ConfidenceConfig = Field(default_factory=ConfidenceConfig)
+    min_pass_rate: float = Field(default=0.9, ge=0, le=1)
 
 
 class StudyConfig(BaseModel):
@@ -114,6 +115,9 @@ class StudyConfig(BaseModel):
     repeats: int = Field(ge=1)
     concurrency: int = Field(ge=1)
     timeout_s: float = Field(gt=0)
+    # Wall-clock cap for one cell, including retries and backoff. None means
+    # timeout_s per attempt plus at most 61s of backoff between attempts.
+    cell_deadline_s: float | None = None
     max_retries: int = Field(ge=0)
     retry_backoff_s: float = Field(ge=0)
     max_output_tokens: int = Field(ge=1)
